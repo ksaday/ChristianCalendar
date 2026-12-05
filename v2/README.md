@@ -4,13 +4,14 @@ This directory holds the second-generation Sabbath Calendar. The original applic
 repository root is the reference implementation and is never modified (design package:
 `../docs/sabbath-calendar-v2/`, approved 2026-11-11).
 
-Open `index.html` (served over HTTP or from a static host; ES modules need a server for `file://` in some browsers). Phases 1–4 of the roadmap are implemented; see `test/reports/phase4-verification.md`. Phase 5 adds a Bible-events row (four chronological systems, 52 events, each dating sourced) and calculated and recorded eclipse rows from the NASA Five Millennium Canon; see `../docs/sabbath-calendar-v2/17-PHASE5-EVENTS-AND-ECLIPSES.md`. A civil-date row shows how each day was written in a chosen region (30 regions, with each one's switch to the Gregorian calendar, and nine reconstructions of the Roman leap years of 45 BC – AD 8); see `../docs/sabbath-calendar-v2/18-PHASE5-CIVIL-CALENDAR.md`.
+Open `index.html` (served over HTTP or from a static host; ES modules need a server for `file://` in some browsers). Phases 1–4 of the roadmap are implemented; see `test/reports/phase4-verification.md`. Phase 5 adds a Bible-events row (four chronological systems, 52 events, each dating sourced) and calculated and recorded eclipse rows from the NASA Five Millennium Canon; see `../docs/sabbath-calendar-v2/17-PHASE5-EVENTS-AND-ECLIPSES.md`. A civil-date row shows how each day was written in a chosen region (30 regions, with each one's switch to the Gregorian calendar, and nine reconstructions of the Roman leap years of 45 BC – AD 8); see `../docs/sabbath-calendar-v2/18-PHASE5-CIVIL-CALENDAR.md`. The 1844 row (in place of the former Julian row) traces the 2300 days of Daniel 8:14 to 22 October 1844 with a running count of days since; `guide.html` is the user guide (doc 19).
 
 ## Contents
 
 ```
 v2/
 ├── index.html                    the synchronized timeline application
+├── guide.html                    user guide, including how to trace 22 October 1844
 ├── src/core/                     Chronology Core (BigInt): bigint-math, chronology, invariants
 ├── src/calendars/                adapters: gregorian, julian, hebrew, chinese/ (astronomy + rules), civil (date as written by region), registry
 ├── src/timeline/                 pure timeline model: zoom ladder, O(visible) ticks, cursor, URL state, Sabbath-row rules

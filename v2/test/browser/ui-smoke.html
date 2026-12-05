@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<h1>UI smoke tests (T-UI-01 … T-UI-20, zero dependencies)</h1>
+<h1>UI smoke tests (T-UI-01 … T-UI-22, zero dependencies)</h1>
 <p id="status">Running…</p>
 <table id="results"><thead><tr><th>ID</th><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table>
 <iframe id="app" src="../../index.html#j=2461317&z=week" title="application under test"></iframe>
@@ -111,7 +111,7 @@
     record('T-UI-10', 'markers visible at millennium zoom around #1: Sabbath #1, Sabbath #0, 1582 reform, 1 BC → AD 1, Today', ['Sabbath #1', 'Sabbath #0', '1582 reform', '1 BC → AD 1', 'Today'].every(l => markers.some(m => m.startsWith(l))), markers.join('; '));
 
     // T-UI-11: certainty badges on every calendar row
-    const badges = [...d.querySelectorAll('#rows :is(.row-julian, .row-gregorian, .row-hebrew, .row-chinese) .cert')].map(b => b.textContent);
+    const badges = [...d.querySelectorAll('#rows :is(.row-gregorian, .row-civil, .row-hebrew, .row-chinese) .cert')].map(b => b.textContent);
     record('T-UI-11', 'each calendar row shows a certainty badge for the cursor day', badges.length === 4 && badges.every(b => ['exact', 'conventional', 'approximate', 'unsupported'].includes(b)), badges.join(', '));
 
     // T-UI-14: ARIA structure
@@ -166,6 +166,21 @@
     const reconItems = [...d.querySelectorAll('#cursorCard .evt-systems li')].filter(li => /\((\d{4}|after 1610)\)/.test(li.textContent)).length;
     const civilBadge = d.querySelector('#rows .row-civil .cert')?.textContent;
     record('T-UI-20', 'in 12 BC the cursor card lists the nine reconstructions and the civil row is approximate', reconItems === 9 && civilBadge === 'approximate', `${reconItems} reconstructions, badge ${civilBadge}`);
+
+    // T-UI-21: the 1844 row replaces the Julian row; at week zoom 22 October 1844 is the key mark and the card counts days
+    await setHash('#j=2394862&z=week');
+    const rowIds = [...d.querySelectorAll('#rows g.row')].map(g => g.getAttribute('class').replace('row row-', ''));
+    const key = d.querySelector('#rows .row-p1844 .p1844.key');
+    record('T-UI-21', 'no Julian row; the 1844 row is second; 22 October 1844 is the key mark; the card says "This is 22 October 1844 itself"',
+      !rowIds.includes('julian') && rowIds[1] === 'p1844' && !!key && key.getAttribute('aria-label').startsWith('22 October 1844: Tuesday 22 October 1844') && cardText().includes('This is 22 October 1844 itself'), rowIds.join(','));
+
+    // T-UI-22: the counter strip equals today's JDN − 2,394,862, and the row badge agrees
+    const now = new Date(); const y = now.getFullYear(), m = now.getMonth() + 1, dd = now.getDate();
+    const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+    const todayJdn = dd + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+    const expected = (todayJdn - 2394862).toLocaleString('en-US');
+    const strip = $('since1844Days').textContent, rowBadge = d.querySelector('#rows .row-p1844 .cert')?.textContent;
+    record('T-UI-22', `counter strip shows ${expected} days since 22 October 1844 and the 1844 row badge agrees`, strip === expected && rowBadge === `day ${expected}`, `${strip} / ${rowBadge}`);
   } catch (e) {
     record('harness', 'unexpected error', false, String(e && e.stack || e));
   }

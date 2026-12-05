@@ -16,9 +16,12 @@
 <h1>T-UI-07 — axe-core run against the application (dev dependency, served locally)</h1>
 <p id="status">Running…</p>
 <table id="results"><thead><tr><th>Rule</th><th>Impact</th><th>Nodes</th><th>Help</th><th>Sample targets</th></tr></thead><tbody></tbody></table>
-<iframe id="app" src="../../index.html?v=0.4.0#j=2461317&z=week" title="application under test"></iframe>
+<iframe id="app" title="application under test"></iframe>
 <script>
+  // ?target=guide.html audits the user guide instead of the timeline
+  const target = new URLSearchParams(location.search).get('target') === 'guide.html' ? '../../guide.html?v=0.7.0' : '../../index.html?v=0.7.0#j=2461317&z=week';
   const frame = document.getElementById('app');
+  frame.src = target;
   frame.addEventListener('load', async () => {
     await new Promise(r => setTimeout(r, 500));
     // axe must run inside the document it audits: load the same local copy into the (same-origin) frame

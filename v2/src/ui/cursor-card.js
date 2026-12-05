@@ -28,6 +28,19 @@ function eventsHtml(x) {
   return html;
 }
 
+function p1844Html(x) {
+  if (!x || !x.p1844) return '';
+  const { since, reckoning, here } = x.p1844;
+  const d = since.days;
+  const rel = d === 0n ? 'This is 22 October 1844 itself.'
+    : d > 0n ? `${fmtInt(d)} days after 22 October 1844 (${fmtInt(since.weeks)} weeks and ${since.remainder} days; ${fmtInt(since.sabbaths)} Sabbaths).`
+    : `${fmtInt(-d)} days before 22 October 1844.`;
+  return `<h3>1844 · Daniel 8:14 <span class="sub">· ${esc(reckoning.short)}</span></h3>
+    <p>${esc(rel)}</p>
+    ${here.map(m => `<p class="evt-item"><strong>${esc(m.label)}</strong> <span class="sub">${esc(m.ref)}</span><br><span class="sub">${esc(m.detail)}</span></p>`).join('')}
+    <p class="note"><a href="guide.html#tracing-1844">How to trace 22 October 1844 in this calendar</a></p>`;
+}
+
 function romanHtml(x) {
   if (!x || !x.roman) return '';
   return `<h3>Roman date, 45 BC – AD 4 <span class="sub">· leap-year reconstructions</span></h3>
@@ -69,6 +82,6 @@ export function renderCursorCard(root, d, extra) {
       <dt>Cycles since #1</dt><dd>${esc(fmtInt(day.cycle - 1n))} <span class="sub">(${esc(approxYears(day.daysSinceAnchor))})</span></dd>
       <dt>Previous Sabbath</dt><dd><button class="btn jump" data-jdn="${day.isSabbath ? day.jdn - 7n : day.previousSabbath}">${esc(sabbathLabel(day.cycle - 1n))}</button></dd>
       <dt>Next Sabbath</dt><dd><button class="btn jump" data-jdn="${day.isSabbath ? day.jdn + 7n : day.nextSabbath}">${esc(sabbathLabel(day.isSabbath ? day.sabbathIndex + 1n : day.cycle))}</button></dd>
-    </dl>${romanHtml(extra)}${eclipsesHtml(extra)}${eventsHtml(extra)}${notes}
+    </dl>${p1844Html(extra)}${romanHtml(extra)}${eclipsesHtml(extra)}${eventsHtml(extra)}${notes}
     <div class="card-actions"><button class="btn" id="copyLink">Copy link</button></div>`;
 }

@@ -187,3 +187,19 @@ body { background: var(--parchment); color: var(--ink); font-family: var(--font-
 .evt-labels text { cursor: pointer; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
 .evt-systems li.current { font-weight: 600; }
 .row-band.civil { fill: #F3F6EF; }
+
+/* ---------- 1844 row and counter (doc 19) ---------- */
+.since-1844 { max-width: 1280px; margin: 0.6rem auto 0; padding: 0.55rem 1rem; background: #F7EDEF; border: 1px solid #E3C9CF; border-radius: 8px; color: var(--ink); }
+.since-1844 p { margin: 0; line-height: 1.45; }
+.since-num { font-family: var(--font-num); font-size: 1.5rem; font-weight: 700; color: var(--wine); vertical-align: -2px; }
+.since-text { font-size: 0.95rem; }
+.since-sub { font-size: 0.82rem; color: var(--ink-soft); margin-top: 2px !important; }
+.since-sub a, .linklike { color: var(--wine); }
+.linklike { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+.row-band.p1844 { fill: #FCF7F8; }
+.p1844-span.s0 { fill: var(--wine); opacity: 0.05; } .p1844-span.s1 { fill: var(--wine); opacity: 0.06; }
+.p1844-bracket { stroke: var(--wine); stroke-width: 2; opacity: 0.55; } .p1844-bracket.s1 { stroke-dasharray: 4 3; }
+.p1844-span-label { font-size: 9.5px; fill: var(--wine); font-style: italic; }
+.p1844 { cursor: pointer; }
+.evt-diamond.key-1844 { fill: var(--wine); stroke: #4A1622; stroke-width: 1.5; }
+.evt-label.key-1844 { font-weight: 700; fill: var(--wine); }

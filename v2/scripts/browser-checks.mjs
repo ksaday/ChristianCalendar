@@ -83,9 +83,14 @@ else {
   console.log(`ui-smoke: ${smoke.length - bad}/${smoke.length} passed`);
   if (bad) failed = true;
 }
-const axe = await run('/v2/test/browser/a11y.html', `(() => { const m = /axe-core [\\d.]+: (\\d+) violation/.exec(document.body.innerText); return m ? { violations: Number(m[1]), text: document.body.innerText.slice(0, 1500) } : null; })()`);
-if (!axe) { console.log('a11y: TIMEOUT'); failed = true; }
-else { console.log(axe.text.trim().split('\n').slice(2).join('\n')); console.log(`a11y: ${axe.violations} violation rule(s)`); if (axe.violations) failed = true; }
+for (const target of ['', 'guide.html']) {
+  const axe = await run(`/v2/test/browser/a11y.html${target ? '?target=' + target : ''}`, `(() => { const m = /axe-core [\\d.]+: (\\d+) violation/.exec(document.body.innerText); return m ? { violations: Number(m[1]), text: document.body.innerText.slice(0, 1500) } : null; })()`);
+  const name = target || 'index.html';
+  if (!axe) { console.log(`a11y ${name}: TIMEOUT`); failed = true; continue; }
+  console.log(axe.text.trim().split('\n').slice(2).join('\n'));
+  console.log(`a11y ${name}: ${axe.violations} violation rule(s)`);
+  if (axe.violations) failed = true;
+}
 
 ws.close(); cleanup();
 process.exit(failed ? 1 : 0);

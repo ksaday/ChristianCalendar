@@ -9,7 +9,7 @@
 import { ANCHOR_JDN, cycleOf, describeDay } from '../core/chronology.js';
 import { adapters } from '../calendars/registry.js';
 import { sabbathTicks, calendarTicks, markerTicks } from '../timeline/ticks.js';
-import { eventsBetween, EPOCHS, getSystem, civilDayLabel, eclipsesBetween, countBetween, describeEclipse, CANON_FIRST_YEAR, CANON_LAST_YEAR } from '../markers/index.js';
+import { milestonesBetween, getReckoning, since1844, OCT_22_1844, SOURCES_1844, eventsBetween, EPOCHS, getSystem, civilDayLabel, eclipsesBetween, countBetween, describeEclipse, CANON_FIRST_YEAR, CANON_LAST_YEAR } from '../markers/index.js';
 import { fmtInt } from './format.js';
 
 export const ROW_H = 58, TOP_PAD = 8, LABEL_W = 96;
@@ -55,7 +55,11 @@ const diamond = (x, y, r, cls) => el('path', { class: cls, d: `M${x} ${y - r} L$
  */
 export function renderRows(svg, state, vp) {
   const rowSpecs = [{ id: 'sabbath', name: 'Sabbath', sub: '7-day cycle' }];
+  // The proleptic Julian row is not drawn (owner's request, 2026-12-05; ADR-017): the 1844 row takes its place.
+  // Julian dates stay in the cursor card, the civil row (before each region's switch) and Go to….
+  if (state.rows.p1844) rowSpecs.push({ id: 'p1844', name: '1844', sub: `Dan 8:14 · ${getReckoning(state.reckoning).short}` });
   for (const a of adapters) {
+    if (a.id === 'julian') continue;
     if (state.rows[a.id]) rowSpecs.push({ id: a.id, name: a.name, sub: a.variant.split(',')[0], adapter: a });
     if (a.id === 'gregorian' && state.rows.civil && state.civil) rowSpecs.push({ id: 'civil', name: 'Civil date', sub: state.civil.region.short, adapter: state.civil });
   }
@@ -102,6 +106,49 @@ export function renderRows(svg, state, vp) {
         if (t.title) seal.appendChild(el('title', {}, t.title));
         g.appendChild(seal);
       }
+    } else if (row.id === 'p1844') {
+      const rk = getReckoning(state.reckoning);
+      const spanLabels = [];
+      // the spans (2300 years, 490 years) as tinted brackets behind the milestones
+      rk.spans.forEach((sp, k) => {
+        if (sp.end < vp.start || sp.start > vp.end) return;
+        const x0 = Math.max(vp.x(sp.start), 0), x1 = Math.min(vp.x(sp.end + 1n), width);
+        const y = y0 + 4 + k * 5;
+        g.appendChild(el('rect', { class: `p1844-span s${k}`, x: x0, y: y0 + 2, width: Math.max(x1 - x0, 1), height: ROW_H - 4 }));
+        g.appendChild(el('line', { class: `p1844-bracket s${k}`, x1: x0, x2: x1, y1: y, y2: y }));
+        const lx = Math.max(x0, LABEL_W) + 4;
+        if (x1 - lx > sp.label.length * 5.2 + 8) spanLabels.push({ x: lx, text: sp.label, jdn: sp.start });
+      });
+      g.appendChild(el('line', { class: 'row-line', x1: 0, x2: width, y1: yLine, y2: yLine }));
+      const lanes = [{ y: yLine - 12, lastEnd: -Infinity }, { y: yLine + 20, lastEnd: -Infinity }];
+      const labels = [];
+      const placeLabel = (jdn, x, text, cls, onlyLanes = lanes) => {
+        if (x >= width - 20) return;
+        for (const lane of onlyLanes) { const fits = labelFits(lane.lastEnd, x, text); if (fits !== null) { lane.lastEnd = fits; labels.push(el('text', { class: cls, x, y: lane.y, 'data-jdn': jdn.toString() }, text)); return; } }
+      };
+      const ms = milestonesBetween(rk.id, vp.start, vp.end).slice().sort((a, b) => (a.key ? 1 : 0) - (b.key ? 1 : 0));   // the key day last, on top
+      const keyFirst = ms.slice().sort((a, b) => (b.key ? 1 : 0) - (a.key ? 1 : 0));                                   // …but its label first
+      for (const m of ms) {
+        const x0 = vp.x(m.start), x1 = vp.x(m.end + 1n), xc = m.kind === 'day' ? vp.x(m.start) + vp.pxPerDay / 2 : (x0 + x1) / 2;
+        const mk = el('g', { class: `p1844 ${m.key ? 'key' : ''} ${m.interpretation ? 'interp' : ''}`, role: 'listitem', 'data-jdn': m.start.toString(), tabindex: 0,
+          'aria-label': `${m.label}: ${m.kind === 'day' ? dayLabel(m.start) : m.detail.split(':')[0]} (${rk.short})` });
+        if (m.kind === 'band' && x1 - x0 > 2) mk.appendChild(el('rect', { class: 'evt-band', x: x0, y: yLine - 9, width: x1 - x0, height: 18, rx: 2 }));
+        mk.appendChild(diamond(xc, yLine, m.key ? 9 : 7, `evt-diamond ${m.key ? 'key-1844' : m.interpretation ? 'epoch' : ''}`));
+        const s1844 = since1844(m.start);
+        mk.appendChild(el('title', {}, `${m.label} — ${m.kind === 'day' ? dayLabel(m.start) : ''}\n${m.detail}\n${m.ref} · Source: ${SOURCES_1844[m.source]}${m.kind === 'day' && m.start !== OCT_22_1844 ? `\n${s1844.days > 0n ? fmtInt(s1844.days) + ' days after' : fmtInt(-s1844.days) + ' days before'} 22 October 1844` : ''}`));
+        g.appendChild(mk);
+      }
+      for (const m of keyFirst) {
+        const xc = m.kind === 'day' ? vp.x(m.start) + vp.pxPerDay / 2 : (vp.x(m.start) + vp.x(m.end + 1n)) / 2;
+        placeLabel(m.start, Math.max(xc - 4, LABEL_W + 4), m.label, `evt-label${m.key ? ' key-1844' : ''}`);
+      }
+      // span captions only where the lower lane is still free
+      for (const sl of spanLabels.slice(0, 1)) placeLabel(sl.jdn, sl.x, sl.text, 'p1844-span-label', [lanes[1]]);
+      const layer = el('g', { class: 'evt-labels', 'aria-hidden': 'true' });
+      for (const n of labels) layer.appendChild(n);
+      g.appendChild(layer);
+      const today = since1844(state.todayJdn);
+      badge(g, width, y0, 'INTERPRETATION', `day ${fmtInt(today.days)}`, `${fmtInt(today.days)} days from Tuesday 22 October 1844 to today (${rk.name}). ${rk.summary}`);
     } else if (row.id === 'markers') {
       g.appendChild(el('line', { class: 'row-line collapsed', x1: 0, x2: width, y1: yLine, y2: yLine }));
       const today = { id: 'today', jdn: state.todayJdn, label: 'Today', detail: 'from this device’s clock', certainty: 'EXACT', today: true };
@@ -247,7 +294,7 @@ export function renderRows(svg, state, vp) {
 
     // an ARIA list must have items: say so when nothing of this row falls in the viewport
     if (!g.querySelector('[role=listitem]')) {
-      const empty = el('text', { class: 'sr-only-svg', x: LABEL_W + 8, y: yLine + 4, role: 'listitem', 'aria-label': `No ${row.id === 'events' ? 'dated Bible events' : row.id === 'recorded' ? 'recorded eclipses' : row.id === 'eclipses' ? 'individual eclipses' : 'items'} in view` }, '');
+      const empty = el('text', { class: 'sr-only-svg', x: LABEL_W + 8, y: yLine + 4, role: 'listitem', 'aria-label': `No ${row.id === 'events' ? 'dated Bible events' : row.id === 'p1844' ? 'milestones of the 2300-day reckoning' : row.id === 'recorded' ? 'recorded eclipses' : row.id === 'eclipses' ? 'individual eclipses' : 'items'} in view` }, '');
       g.appendChild(empty);
     }
 

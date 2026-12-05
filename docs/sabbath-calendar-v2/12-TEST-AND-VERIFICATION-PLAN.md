@@ -154,6 +154,12 @@ setting) wrote the old cursor back into the URL and the jump was lost. The app n
 only when it is still the one the app last wrote. `BROWSER_EVAL_PATH`/`BROWSER_EVAL` run a single
 expression on a page, for debugging.
 
+### 7.5 1844 row record (2026-12-05)
+
+T-1844-01…06 (`test/prophecy-1844.test.js`), T-UI-21, T-UI-22; axe-core now also audits
+`guide.html` (`a11y.html?target=guide.html`). Node 106/106; ui-smoke 20/20; axe 0 violations on
+both pages. Details in doc 19 §6.
+
 ## 8. Traceability matrix (requirement → tests)
 
 | Requirement | Tests |

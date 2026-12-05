@@ -14,6 +14,7 @@ import { renderCycleView } from './cycle-view.js';
 import { setupLookup } from './lookup.js';
 import { fmtInt } from './format.js';
 import { civilAdapter, REGIONS, RECONSTRUCTIONS, DEFAULT_REGION, DEFAULT_RECONSTRUCTION, romanLabels } from '../calendars/civil.js';
+import { RECKONINGS, DEFAULT_RECKONING, getReckoning, since1844, milestonesBetween, OCT_22_1844 } from '../markers/prophecy-1844.js';
 import { DEFAULT_SYSTEM, SYSTEMS, getSystem, eventsAround, resolveDating, parseCanon, eclipsesOn, describeEclipse, recordedWithCanon, RECORDED, CANON_CREDIT } from '../markers/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +29,8 @@ const state = {
   cursorJdn: todayJdn(),
   level: 'week',
   era: 'BC/AD',
-  rows: { julian: true, gregorian: true, hebrew: !narrow, chinese: !narrow, civil: true, events: true, eclipses: !narrow, recorded: true, markers: true },
+  rows: { p1844: true, gregorian: true, hebrew: !narrow, chinese: !narrow, civil: true, events: true, eclipses: !narrow, recorded: true, markers: true },
+  reckoning: DEFAULT_RECKONING,
   region: DEFAULT_REGION,
   recon: DEFAULT_RECONSTRUCTION,
   civil: null,                                                       // civil-date adapter for (region, recon), doc 18
@@ -48,6 +50,7 @@ try {
     if (saved.era) state.era = saved.era;
     if (saved.eventSystem && SYSTEMS.some(s => s.id === saved.eventSystem)) state.eventSystem = saved.eventSystem;
     if (saved.region && REGIONS.some(r => r.id === saved.region)) state.region = saved.region;
+    if (saved.reckoning && RECKONINGS.some(r => r.id === saved.reckoning)) state.reckoning = saved.reckoning;
     if (saved.recon && RECONSTRUCTIONS.some(r => r.id === saved.recon)) state.recon = saved.recon;
   }
 } catch { /* ignore */ }
@@ -57,7 +60,7 @@ state.civil = civilAdapter(state.region, state.recon);
 function ensureCanon() {
   if (state.canon.status !== 'idle' || !(state.rows.eclipses || state.rows.recorded)) return;
   state.canon.status = 'loading';
-  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.6.0`, import.meta.url);
+  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.7.0`, import.meta.url);
   Promise.all(['solar', 'lunar'].map(k => fetch(url(k)).then(r => { if (!r.ok) throw new Error(`${k}.json: HTTP ${r.status}`); return r.json(); }).then(parseCanon)))
     .then(([solar, lunar]) => {
       state.canon = { status: 'ready', solar, lunar, error: null };
@@ -82,6 +85,7 @@ function phase5Extra() {
     allSystems: (event) => SYSTEMS.map(s => ({ short: s.short, position: resolveDating(s.id, event.datings[s.id], state.era), reason: event.datings[s.id].reason })),
     eclipses, canonStatus: c.status, canonError: c.error, credit: CANON_CREDIT,
     roman: romanLabels(state.cursorJdn, state.era), reconId: state.recon,
+    p1844: state.rows.p1844 ? { since: since1844(state.cursorJdn), reckoning: getReckoning(state.reckoning), here: milestonesBetween(state.reckoning, state.cursorJdn, state.cursorJdn) } : null,
   };
 }
 
@@ -99,6 +103,7 @@ function render() {
   renderRows(svg, state, vp);
   renderCursorCard($('cursorCard'), state.describe, phase5Extra());
   renderCycleView($('cycleView'), state.describe, { era: state.era });
+  renderSince1844();
   $('zoomLabel').textContent = level(state.level).label;
   const hash = serialize({ cursorJdn: state.cursorJdn, level: state.level });
   // Write the hash only if nobody else changed it since we last wrote it: a hash typed, pasted or set by a
@@ -107,6 +112,14 @@ function render() {
   else if (location.hash === hash) lastHash = hash;
   svg.dataset.renderMs = (performance.now() - t0).toFixed(1);   // read by the smoke harness (T-UI-03)
   document.title = `${state.describe.day.isSabbath ? 'Sabbath #' + fmtInt(state.describe.day.sabbathIndex) : 'Cycle #' + fmtInt(state.describe.day.cycle)} — The Sabbath Calendar`;
+}
+/** The counter strip under the toolbar: days and Sabbaths from 22 October 1844 to today (this device's date). */
+function renderSince1844() {
+  const el = $('since1844');
+  if (!el) return;
+  const t = since1844(state.todayJdn);
+  $('since1844Days').textContent = fmtInt(t.days);
+  $('since1844Detail').textContent = `${fmtInt(t.weeks)} weeks and ${t.remainder} day${t.remainder === 1n ? '' : 's'} · ${fmtInt(t.sabbaths)} Sabbaths since then`;
 }
 function scheduleRender() {
   if (raf) return;
@@ -117,7 +130,7 @@ function scheduleRender() {
 
 function setCursor(jdn) { state.cursorJdn = jdn; scheduleRender(); }
 function setLevel(l) { if (isLevel(l) && l !== state.level) { state.level = l; scheduleRender(); } }
-function savePrefs() { try { localStorage.setItem('sabbath-v2-prefs', JSON.stringify({ rows: state.rows, era: state.era, eventSystem: state.eventSystem, region: state.region, recon: state.recon })); } catch { /* ignore */ } }
+function savePrefs() { try { localStorage.setItem('sabbath-v2-prefs', JSON.stringify({ rows: state.rows, era: state.era, eventSystem: state.eventSystem, region: state.region, recon: state.recon, reckoning: state.reckoning })); } catch { /* ignore */ } }
 
 /* ---------- controls ---------- */
 $('todayBtn').addEventListener('click', () => setCursor(todayJdn()));
@@ -135,6 +148,11 @@ sysSel.innerHTML = SYSTEMS.map(s => `<option value="${s.id}">${s.short}</option>
 sysSel.value = state.eventSystem;
 sysSel.title = getSystem(state.eventSystem).name;
 sysSel.addEventListener('change', (e) => { state.eventSystem = e.target.value; sysSel.title = getSystem(state.eventSystem).name; savePrefs(); scheduleRender(); });
+const reckSel = $('reckoning');
+reckSel.innerHTML = RECKONINGS.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+reckSel.value = state.reckoning;
+reckSel.addEventListener('change', (e) => { state.reckoning = e.target.value; savePrefs(); scheduleRender(); });
+$('goto1844').addEventListener('click', () => { if (state.level === 'week' || state.level === 'day') setCursor(OCT_22_1844); else { state.level = 'month'; setCursor(OCT_22_1844); } });
 const regionSel = $('civilRegion'), reconSel = $('civilRecon');
 regionSel.innerHTML = REGIONS.map(r => `<option value="${r.id}">${r.short}</option>`).join('');
 reconSel.innerHTML = RECONSTRUCTIONS.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
