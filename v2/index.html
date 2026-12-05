@@ -2,111 +2,33 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Sabbath Calendar — one unbroken seven-day cycle</title>
-<meta name="description" content="A mathematically exact, continuously numbered Sabbath calendar anchored at Saturday 4 April AD 33 (JDN 1,733,205), synchronized with the Julian, Gregorian, Hebrew and Chinese calendars, with Bible-event traditions and NASA eclipse rows.">
-<link rel="stylesheet" href="src/styles/v2.css?v=0.7.0">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231B2240%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2718%27 text-anchor=%27middle%27 fill=%27%23B0842C%27 font-family=%27serif%27%3E7%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabbath Calendar · Timeline</title>
+<meta name="description" content="The Sabbath Calendar: every day in one unbroken seven-day cycle from Sabbath #1 (Saturday 4 April AD 33), with Hebrew, Julian, Gregorian, Chinese and civil dates and the 2300 days of Daniel 8:14.">
+<link rel="stylesheet" href="src/styles/master.css?v=0.8.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23172e38%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2718%27 text-anchor=%27middle%27 fill=%27%23f4ce7c%27 font-family=%27serif%27%3E7%3C/text%3E%3C/svg%3E">
+<script type="module" src="src/ui/master.js?v=0.8.0"></script>
 </head>
 <body>
-
-<header class="site-header">
-  <div class="header-inner">
-    <p class="eyebrow">One unbroken seven-day cycle · unbounded in both directions</p>
-    <h1>The Sabbath Calendar</h1>
-    <p class="tagline">Sabbath&nbsp;<span class="seal-num">#1</span> = Saturday, 4&nbsp;April AD&nbsp;33 (Julian) · Julian Day Number 1,733,205</p>
-  </div>
-</header>
-
-<nav class="toolbar" aria-label="Timeline controls">
-  <button id="gotoBtn" class="btn btn-gold" title="Go to a Sabbath number, JDN or date (G)">Go to…</button>
-  <button id="todayBtn" class="btn" title="Today (T)">Today</button>
-  <button id="anchorBtn" class="btn" title="Sabbath #1 (Home)">#1</button>
-  <span class="control-gap" aria-hidden="true"></span>
-  <button id="zoomOutBtn" class="btn" aria-label="Zoom out" title="Zoom out (−)">−</button>
-  <span id="zoomLabel" class="zoom-label" aria-live="polite">Week</span>
-  <button id="zoomInBtn" class="btn" aria-label="Zoom in" title="Zoom in (+)">+</button>
-  <span class="control-gap" aria-hidden="true"></span>
-  <label class="inline">Era <select id="eraSel" class="btn"><option value="BC/AD">BC / AD</option><option value="BCE/CE">BCE / CE</option></select></label>
-  <details class="rows-menu">
-    <summary class="btn">Rows</summary>
-    <div class="rows-list">
-      <label><input type="checkbox" data-row="p1844" checked> 1844 · Daniel 8:14</label>
-      <label class="sub-option">Reckoning <select id="reckoning" class="btn" aria-label="Reckoning of the 2300 days"></select></label>
-      <label><input type="checkbox" data-row="gregorian" checked> Gregorian</label>
-      <label><input type="checkbox" data-row="civil" checked> Civil date as written</label>
-      <label class="sub-option">Region <select id="civilRegion" class="btn" aria-label="Region for the civil date"></select></label>
-      <label class="sub-option">45 BC – AD 8 <select id="civilRecon" class="btn" aria-label="Reconstruction of the early Julian leap years"></select></label>
-      <label><input type="checkbox" data-row="hebrew" checked> Hebrew</label>
-      <label><input type="checkbox" data-row="chinese" checked> Chinese</label>
-      <label><input type="checkbox" data-row="events" checked> Bible events</label>
-      <label class="sub-option">Chronology <select id="eventSystem" class="btn" aria-label="Chronological system for Bible events"></select></label>
-      <label><input type="checkbox" data-row="eclipses" checked> Eclipses · calculated</label>
-      <label><input type="checkbox" data-row="recorded" checked> Eclipses · recorded</label>
-      <label><input type="checkbox" data-row="markers" checked> Markers</label>
-    </div>
-  </details>
-  <span class="control-gap grow" aria-hidden="true"></span>
-  <a class="btn" href="guide.html" title="User guide">Guide</a>
-  <span id="integrity" class="integrity" role="status" title="Invariant self-test of the chronology core">Integrity: running…</span>
-</nav>
-
-<section id="since1844" class="since-1844" aria-label="Days since 22 October 1844">
-  <p><span class="since-num" id="since1844Days">—</span> <span class="since-text">days since Tuesday, 22 October 1844 — the end of the 2300 days of Daniel&nbsp;8:14 as the Millerites reckoned them, when, in Seventh-day Adventist understanding, Christ entered the Most Holy Place of the heavenly sanctuary to begin its cleansing.</span></p>
-  <p class="since-sub"><span id="since1844Detail"></span> · counted from this device's date · <button id="goto1844" class="linklike" type="button">Show 22 October 1844</button> · <a href="guide.html#tracing-1844">How to trace this date</a></p>
-</section>
-
-<main class="page-body">
-  <section class="timeline-section" aria-label="Synchronized timelines">
-    <div id="timeline" class="timeline" tabindex="0" aria-label="Timeline. Arrow keys pan, Shift+arrows move one Sabbath, plus and minus zoom.">
-      <svg id="rows" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Calendar rows"></svg>
-    </div>
-    <ul class="legend" aria-label="Legend">
-      <li><span class="badge EXACT">exact</span> by rule, in force</li>
-      <li><span class="badge CONVENTIONAL">conventional</span> proleptic / calculated</li>
-      <li><span class="badge APPROXIMATE">approximate</span> reconstruction</li>
-      <li><span class="badge UNSUPPORTED">unsupported</span> no defensible label</li>
-      <li><span class="swatch swatch-gold"></span> Sabbath seal</li>
-      <li><span class="swatch swatch-pre"></span> Sabbath ≤ #0 (projection)</li>
-      <li><span class="swatch swatch-wine"></span> milestone (every 1,000th)</li>
-      <li><span class="star-key">✦</span> Anniversary Sabbath</li>
-      <li><span class="swatch swatch-olive"></span> today</li>
-      <li><span class="badge INTERPRETATION">tradition</span> ◇ Bible event: a tradition or estimate; the bar is the year it names</li>
-      <li><span class="ecl-key solar"></span> solar eclipse &nbsp;<span class="ecl-key lunar"></span> lunar eclipse (filled = total/annular; ? = disputed)</li>
-    </ul>
-  </section>
-
-  <section class="panels">
-    <div id="cursorCard" class="card cursor-card" aria-live="polite" aria-label="Cursor details"></div>
-    <div id="cycleView" class="card cycle-view" aria-label="Seven-day cycle"></div>
-  </section>
-</main>
-
-<dialog id="gotoDialog" class="goto" aria-label="Go to">
-  <form method="dialog" id="gotoForm">
-    <h2>Go to</h2>
-    <div id="gotoModes" class="goto-modes"></div>
-    <div id="gotoFields" class="goto-fields"></div>
-    <p id="gotoPreview" class="goto-preview" aria-live="polite"></p>
-    <div class="goto-actions">
-      <button type="button" id="gotoCancel" class="btn">Cancel</button>
-      <button type="submit" id="gotoGo" class="btn btn-gold">Go</button>
-    </div>
-  </form>
-</dialog>
-
-<footer class="site-footer">
-  <div class="footer-inner">
-    <p class="verse">&ldquo;There remaineth therefore a rest to the people of God.&rdquo;<span class="verse-ref">&mdash; Hebrews&nbsp;4:9</span></p>
-    <p class="method">Method: continuous Julian Day Number counting in arbitrary-precision integers &mdash; Sabbath #n = JDN 1,733,205 + 7&times;(n&minus;1). The seven-day week ran unbroken through the 1582 reform. Sabbath numbers before #1 are a mathematical projection of the cycle and make no claim about observance. Calendar labels carry their own certainty: proleptic Gregorian and Julian dates, calculated Hebrew dates before 922&nbsp;CE, and Chinese dates before 1929 are conventions or reconstructions, never asserted as observed dates.</p>
-    <p class="method">The 1844 row follows the 2300 days of Daniel&nbsp;8:14 from the decree of Artaxerxes (457&nbsp;BC, Ezra&nbsp;7) to 22&nbsp;October&nbsp;1844, in William Miller's own reckoning (1841) or the later Seventh-day Adventist form (E.&nbsp;G.&nbsp;White, 1888), each step with its source. The dates and day counts are exact arithmetic; the meaning given to them is interpretation. See the <a href="guide.html#tracing-1844">user guide</a>.</p>
-    <p class="method">The civil row shows the date as written in the chosen region: the Roman Julian calendar of 45&nbsp;BC&nbsp;–&nbsp;AD&nbsp;8 by a selectable scholarly reconstruction (approximate), then the Julian calendar (with England's 25&nbsp;March legal year and Sweden's calendar of 1700–1712), then the Gregorian calendar from that region's own switch. Only labels change at a switch; the seven-day cycle runs straight through. Design note: <code>docs/sabbath-calendar-v2/18-PHASE5-CIVIL-CALENDAR.md</code>.</p>
-    <p class="method">Bible-event dates are traditions or estimates (Ussher, Seder Olam, early-date conservative, critical/historical), each with its source; they are projected onto the unbroken cycle and never feed it. Eclipse Predictions by Fred Espenak and Jean Meeus (NASA's GSFC): <a href="https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html">Five Millennium Catalog of Solar Eclipses</a> and <a href="https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html">of Lunar Eclipses</a>; days are UT civil days and the tooltip states ΔT with its uncertainty. Design note: <code>docs/sabbath-calendar-v2/17-PHASE5-EVENTS-AND-ECLIPSES.md</code>.</p>
-    <p class="method">Reference application: <a href="../classic/">The Christian Calendar</a> (the original, preserved unchanged). Design package: <code>docs/sabbath-calendar-v2/</code>.</p>
-    <p id="selfCheck" class="selfcheck"></p>
-  </div>
-</footer>
-
-<script type="module" src="src/ui/app.js?v=0.7.0"></script>
+<header><div class="wrap mast"><span class="brand"><b aria-hidden="true">✝</b> Sabbath Calendar</span>
+  <nav aria-label="Pages"><a href="timeline.html" id="fullLink">Full timeline ↗</a><a href="guide.html">Guide</a><a href="../classic/">Classic calendar ↗</a></nav></div></header>
+<main class="wrap">
+<section class="summary"><div><p class="kicker">Selected Sabbath cycle</p><h1 id="headline">Sabbath Calendar</h1><p id="subtitle"></p></div>
+<div class="shortcuts"><button id="today" type="button">Today</button><button id="anchor" type="button">Jump to anchor</button></div></section>
+<p class="counter" id="counter"></p>
+<form id="search"><label>Find by<select id="mode"><option value="sabbath">Sabbath number</option><option value="gregorian">Gregorian date</option><option value="julian">Julian date</option><option value="hebrew">Hebrew date</option><option value="chinese">Chinese date</option><option value="jdn">Julian Day Number</option></select></label><div id="fields"></div><button class="primary">Find day →</button></form>
+<p id="error" role="alert"></p>
+<section class="panel" aria-labelledby="plot-title"><div class="plothead"><h2 id="plot-title">Calendar timeline</h2>
+<div class="controls"><label>Scale <select id="scale"><option>day</option><option selected>week</option><option>month</option><option>year</option><option>century</option></select></label><button id="prev" type="button" aria-label="Earlier">←</button><button id="next" type="button" aria-label="Later">→</button></div></div>
+<div id="plot" tabindex="0" role="group" aria-label="Timeline. Left and right arrow keys move one day. Hold Shift to move one week. Band names open each band's detail page."></div>
+<div class="foot"><span>◆ Selected day · ✦ Hebrew ritual Sabbath</span><span id="basis"></span></div></section>
+<p class="guide-link"><a href="guide.html">Calendar user guide</a></p>
+<section class="readout"><div class="readhead"><h2>Selected day</h2><span id="jdn"></span></div><dl id="list"></dl>
+<div class="actions"><button id="before" type="button">← Previous Sabbath</button><button id="after" type="button">Next Sabbath →</button><button id="details" type="button">Conversion details</button></div></section>
+<section class="more" aria-labelledby="more-title"><h2 id="more-title">More views</h2><ul id="moreList"></ul></section>
+<dialog id="dialog" aria-labelledby="dialog-title"><h2 id="dialog-title">Conversion details</h2><div id="metadata"></div><button id="copy" type="button">Copy exact JDN</button> <button id="close" type="button">Close</button><p id="copied" role="status"></p></dialog>
+<p class="sr" id="announcement" role="status"></p>
+<noscript>Enable JavaScript to explore the timeline.</noscript></main>
+<footer class="site"><div class="wrap">Sabbath #1 = Saturday, 4 April AD 33 (Julian) · Julian Day Number 1,733,205 · every Sabbath number is exact. Calendar labels carry their own certainty; Bible-event and 1844 interpretations are marked as such. Eclipse predictions by Fred Espenak and Jean Meeus (NASA's GSFC). <a href="guide.html">User guide</a> · <a href="../classic/">The original Christian Calendar</a></div></footer>
 </body>
 </html>

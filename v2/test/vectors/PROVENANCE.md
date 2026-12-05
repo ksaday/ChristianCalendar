@@ -16,6 +16,8 @@ Every external number used by the test suite is listed here with its source and 
 
 | `src/calendars/civil.js` (data) and `test/civil.test.js` (expected values) | Nine early-Julian reconstructions with their published "Roman 1 Jan 45 BC" and "first aligned day"; 30 regional switch dates; England's legal year; the Swedish calendar | Wikipedia "Julian calendar", "List of adoption dates of the Gregorian calendar by country", "Adoption of the Gregorian calendar", "Old Style and New Style dates", "Swedish calendar" | 2026-11-13 | Dates only |
 
+| `hebrew-feasts-hebcal.json` | 98 Gregorian dates of the seven Leviticus 23 rest days in 14 sample years 1844–2100 | Hebcal API, `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&i=on&year=<Y>` (Israel schedule) | 2026-12-05 | Rosh Hashana II excluded (not a Lev 23 day) |
+
 Cross-checks that run only when the engine provides them (skipped, never failed, otherwise):
 `Intl.DateTimeFormat` with the `hebrew` and `chinese` calendars (ICU). ICU is not treated as a
 source of truth; where it disagrees with this implementation, the HKO or Hebcal data decide.

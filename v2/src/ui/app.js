@@ -15,6 +15,7 @@ import { setupLookup } from './lookup.js';
 import { fmtInt } from './format.js';
 import { civilAdapter, REGIONS, RECONSTRUCTIONS, DEFAULT_REGION, DEFAULT_RECONSTRUCTION, romanLabels } from '../calendars/civil.js';
 import { RECKONINGS, DEFAULT_RECKONING, getReckoning, since1844, milestonesBetween, OCT_22_1844 } from '../markers/prophecy-1844.js';
+import { renderBandPanel, getBand } from './band-panels.js';
 import { DEFAULT_SYSTEM, SYSTEMS, getSystem, eventsAround, resolveDating, parseCanon, eclipsesOn, describeEclipse, recordedWithCanon, RECORDED, CANON_CREDIT } from '../markers/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -41,6 +42,10 @@ const state = {
   describe: null,
 };
 
+/* Band mode (doc 20): timeline.html?band=<id> is the exploded detail page of one band from the overview. */
+const BAND = getBand(new URLSearchParams(location.search).get('band') || '');
+const BAND_ROWS = { sabbath: [], hebrew: ['hebrew'], julian: ['julian'], gregorian: ['gregorian'], chinese: ['chinese'], civil: ['civil'], p1844: ['p1844'], events: ['events'], eclipses: ['eclipses', 'recorded'] };
+
 const fromHash = parse(location.hash);
 if (fromHash) { state.cursorJdn = fromHash.cursorJdn; state.level = fromHash.level; }
 try {
@@ -55,12 +60,19 @@ try {
   }
 } catch { /* ignore */ }
 state.civil = civilAdapter(state.region, state.recon);
+if (BAND) {
+  // only the Sabbath row, this band's row(s) and the markers; the Julian row is drawn only here
+  state.rows = { markers: true };
+  for (const r of BAND_ROWS[BAND.id]) state.rows[r] = true;
+  state.showJulian = BAND.id === 'julian';
+  if (BAND.id === 'eclipses') state.level = state.level === 'week' && !fromHash ? 'year' : state.level;
+}
 
 /* ---------- eclipse canon: loaded once, only when a row needs it ---------- */
 function ensureCanon() {
   if (state.canon.status !== 'idle' || !(state.rows.eclipses || state.rows.recorded)) return;
   state.canon.status = 'loading';
-  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.7.0`, import.meta.url);
+  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.8.0`, import.meta.url);
   Promise.all(['solar', 'lunar'].map(k => fetch(url(k)).then(r => { if (!r.ok) throw new Error(`${k}.json: HTTP ${r.status}`); return r.json(); }).then(parseCanon)))
     .then(([solar, lunar]) => {
       state.canon = { status: 'ready', solar, lunar, error: null };
@@ -104,6 +116,7 @@ function render() {
   renderCursorCard($('cursorCard'), state.describe, phase5Extra());
   renderCycleView($('cycleView'), state.describe, { era: state.era });
   renderSince1844();
+  if (BAND) renderBandPanel($('bandPanel'), BAND.id, { ...state, eventSystem: state.eventSystem });
   $('zoomLabel').textContent = level(state.level).label;
   const hash = serialize({ cursorJdn: state.cursorJdn, level: state.level });
   // Write the hash only if nobody else changed it since we last wrote it: a hash typed, pasted or set by a
@@ -111,7 +124,8 @@ function render() {
   if (location.hash !== hash && (lastHash === null || location.hash === lastHash || location.hash === '')) { history.replaceState(null, '', hash); lastHash = hash; }
   else if (location.hash === hash) lastHash = hash;
   svg.dataset.renderMs = (performance.now() - t0).toFixed(1);   // read by the smoke harness (T-UI-03)
-  document.title = `${state.describe.day.isSabbath ? 'Sabbath #' + fmtInt(state.describe.day.sabbathIndex) : 'Cycle #' + fmtInt(state.describe.day.cycle)} — The Sabbath Calendar`;
+  document.title = `${state.describe.day.isSabbath ? 'Sabbath #' + fmtInt(state.describe.day.sabbathIndex) : 'Cycle #' + fmtInt(state.describe.day.cycle)} — ${BAND ? BAND.name + ' · ' : ''}The Sabbath Calendar`;
+  const back = $('overviewLink'); if (back) back.href = `index.html${hash}`;
 }
 /** The counter strip under the toolbar: days and Sabbaths from 22 October 1844 to today (this device's date). */
 function renderSince1844() {
@@ -130,7 +144,24 @@ function scheduleRender() {
 
 function setCursor(jdn) { state.cursorJdn = jdn; scheduleRender(); }
 function setLevel(l) { if (isLevel(l) && l !== state.level) { state.level = l; scheduleRender(); } }
-function savePrefs() { try { localStorage.setItem('sabbath-v2-prefs', JSON.stringify({ rows: state.rows, era: state.era, eventSystem: state.eventSystem, region: state.region, recon: state.recon, reckoning: state.reckoning })); } catch { /* ignore */ } }
+function savePrefs() { try { const prev = JSON.parse(localStorage.getItem('sabbath-v2-prefs') || 'null') || {}; localStorage.setItem('sabbath-v2-prefs', JSON.stringify({ rows: BAND ? prev.rows : state.rows, era: state.era, eventSystem: state.eventSystem, region: state.region, recon: state.recon, reckoning: state.reckoning })); } catch { /* ignore */ } }
+
+/* ---------- band mode: page heading and the Rows menu reduced to this band's own choices ---------- */
+if (BAND) {
+  document.body.classList.add('band-mode', 'band-' + BAND.id);
+  $('bandTitle').textContent = BAND.name;
+  $('bandBlurb').textContent = BAND.blurb;
+  $('bandHead').hidden = false;
+  $('bandPanel').hidden = false;
+  const keep = { p1844: ['reckoning'], civil: ['civilRegion', 'civilRecon'], julian: ['civilRecon'], events: ['eventSystem'] }[BAND.id] || [];
+  for (const label of document.querySelectorAll('.rows-list label')) {
+    const sel = label.querySelector('select');
+    if (!(sel && keep.includes(sel.id))) label.hidden = true;
+    else label.classList.remove('sub-option');
+  }
+  if (!keep.length) document.querySelector('.rows-menu').hidden = true;
+  $('since1844').hidden = BAND.id !== 'p1844';
+}
 
 /* ---------- controls ---------- */
 $('todayBtn').addEventListener('click', () => setCursor(todayJdn()));

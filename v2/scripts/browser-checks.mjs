@@ -85,9 +85,17 @@ else {
   console.log(`ui-smoke: ${smoke.length - bad}/${smoke.length} passed`);
   if (bad) failed = true;
 }
-for (const target of ['', 'guide.html']) {
+const master = await run('/v2/test/browser/master-smoke.html', `window.__smoke ? window.__smoke.map(r => ({ id: r.id, ok: r.ok, check: r.check, detail: r.detail })) : null`);
+if (!master) { console.log('master-smoke: TIMEOUT'); failed = true; }
+else {
+  for (const r of master) console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.id} ${r.check}${r.ok ? '' : ' :: ' + r.detail}`);
+  const bad = master.filter(r => !r.ok).length;
+  console.log(`master-smoke: ${master.length - bad}/${master.length} passed`);
+  if (bad) failed = true;
+}
+for (const target of ['', 'timeline.html', 'hebrew', 'guide.html']) {
   const axe = await run(`/v2/test/browser/a11y.html${target ? '?target=' + target : ''}`, `(() => { const m = /axe-core [\\d.]+: (\\d+) violation/.exec(document.body.innerText); return m ? { violations: Number(m[1]), text: document.body.innerText.slice(0, 1500) } : null; })()`);
-  const name = target || 'index.html';
+  const name = target || 'index.html (overview)';
   if (!axe) { console.log(`a11y ${name}: TIMEOUT`); failed = true; continue; }
   console.log(axe.text.trim().split('\n').slice(2).join('\n'));
   console.log(`a11y ${name}: ${axe.violations} violation rule(s)`);

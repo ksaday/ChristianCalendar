@@ -9,6 +9,7 @@
 import { ANCHOR_JDN, cycleOf, describeDay } from '../core/chronology.js';
 import { adapters } from '../calendars/registry.js';
 import { sabbathTicks, calendarTicks, markerTicks } from '../timeline/ticks.js';
+import { ritualSabbathsBetween } from '../markers/hebrew-feasts.js';
 import { milestonesBetween, getReckoning, since1844, OCT_22_1844, SOURCES_1844, eventsBetween, EPOCHS, getSystem, civilDayLabel, eclipsesBetween, countBetween, describeEclipse, CANON_FIRST_YEAR, CANON_LAST_YEAR } from '../markers/index.js';
 import { fmtInt } from './format.js';
 
@@ -59,7 +60,7 @@ export function renderRows(svg, state, vp) {
   // Julian dates stay in the cursor card, the civil row (before each region's switch) and Go to….
   if (state.rows.p1844) rowSpecs.push({ id: 'p1844', name: '1844', sub: `Dan 8:14 · ${getReckoning(state.reckoning).short}` });
   for (const a of adapters) {
-    if (a.id === 'julian') continue;
+    if (a.id === 'julian' && !state.showJulian) continue;   // drawn only on the Julian detail page
     if (state.rows[a.id]) rowSpecs.push({ id: a.id, name: a.name, sub: a.variant.split(',')[0], adapter: a });
     if (a.id === 'gregorian' && state.rows.civil && state.civil) rowSpecs.push({ id: 'civil', name: 'Civil date', sub: state.civil.region.short, adapter: state.civil });
   }
@@ -284,6 +285,23 @@ export function renderRows(svg, state, vp) {
             if (t.title) tx.appendChild(el('title', {}, t.title));
             if (t.certainty !== 'EXACT') tx.setAttribute('font-style', 'italic');
             g.appendChild(tx);
+          }
+        }
+      }
+      // Hebrew row: the seven annual rest days of Leviticus 23 (ritual Sabbaths), every year in view
+      if (row.id === 'hebrew' && !collapsed) {
+        const rs = ritualSabbathsBetween(vp.start, vp.end);
+        if (rs && rs.length <= 350) {
+          let lastEnd = -Infinity;
+          const SHORT = { trumpets: 'Trumpets', atonement: 'Atonement', 'tabernacles-1': 'Tabernacles', 'eighth-day': 'Eighth Day', 'unleavened-1': 'Unleavened Bread', 'unleavened-7': 'Unleavened Bread 7', weeks: 'Weeks' };
+          for (const t of rs) {
+            const x = vp.x(t.start) + vp.pxPerDay / 2;
+            const mk = el('g', { class: 'ritual', role: 'listitem', 'data-jdn': t.start.toString(), tabindex: 0, 'aria-label': `${t.name} (ritual Sabbath): ${t.hebrewLabel}${t.weeklySabbath !== null ? ', also Sabbath #' + fmtInt(t.weeklySabbath) : ''}` });
+            mk.appendChild(diamond(x, yLine - 13, 5, 'ritual-diamond'));
+            const text = SHORT[t.id] || t.name;
+            if (rs.length * 70 < width) { const fits = labelFits(lastEnd, x + 7, text); if (fits !== null) { lastEnd = fits; mk.appendChild(el('text', { class: 'ritual-label', x: x + 7, y: yLine - 10 }, text)); } }
+            mk.appendChild(el('title', {}, `${t.name} — ${t.hebrew}\n${t.hebrewLabel} · ${dayLabel(t.start)}\n${t.note} (${t.ref})${t.weeklySabbath !== null ? '\nAlso the weekly Sabbath #' + fmtInt(t.weeklySabbath) : ''}`));
+            g.appendChild(mk);
           }
         }
       }
