@@ -138,3 +138,5 @@ Do not edit the original files. Create the second-generation application beside 
 functions (copied verbatim into a test fixture, with provenance comment) and asserts
 agreement across the original's entire supported range and beyond, wherever `Number`
 is exact. Full comparison and rationale: `09-SYSTEM-ARCHITECTURE.md` and ADR-001.
+
+> **Update 2026-12-05 (ADR-018):** the original application now runs from `classic/` (byte-for-byte copy); the site root redirects to `v2/`.

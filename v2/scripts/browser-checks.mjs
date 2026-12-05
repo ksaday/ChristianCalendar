@@ -18,8 +18,10 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const server = createServer(async (req, res) => {
   try {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-    const file = join(repoRoot, path);
-    if (!file.startsWith(repoRoot) || !(await stat(file)).isFile()) throw new Error('not found');
+    let file = join(repoRoot, path);
+    if (!file.startsWith(repoRoot)) throw new Error('not found');
+    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');   // like GitHub Pages: folder → its index.html
+    if (!(await stat(file)).isFile()) throw new Error('not found');
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(await readFile(file));
   } catch { res.writeHead(404); res.end('not found'); }

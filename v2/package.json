@@ -11,7 +11,7 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
     "check:core": "node scripts/check-core.mjs",
-    "check:baseline": "git diff --quiet 6229702369afed375cfdbfaa5e6112052d94f57c -- ../index.html ../css ../js ../README.md && echo baseline-unchanged",
+    "check:baseline": "git diff --quiet 6229702369afed375cfdbfaa5e6112052d94f57c -- ../css ../js ../README.md && for f in index.html css/style.css js/calendar.js; do git show 6229702369afed375cfdbfaa5e6112052d94f57c:$f | cmp -s - ../classic/$f || exit 1; done && echo baseline-unchanged",
     "verify": "npm run check:core && npm run check:baseline && npm test",
     "check:browser": "node scripts/browser-checks.mjs"
   },
