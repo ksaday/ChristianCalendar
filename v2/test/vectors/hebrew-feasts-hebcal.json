@@ -1,0 +1,497 @@
+{
+ "source": "Hebcal Jewish calendar API, https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&i=on&year=<Y> (Israel schedule, major holidays)",
+ "retrieved": "2026-12-05",
+ "note": "Gregorian dates of the seven Leviticus 23 rest days. Rosh Hashana II (kept in rabbinic practice even in Israel) is not a Lev 23 day and is excluded.",
+ "vectors": [
+  {
+   "id": "unleavened-1",
+   "gregorian": "1844-04-04",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "1844-04-10",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "1844-05-24",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "1844-09-14",
+   "title": "Rosh Hashana 5605"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "1844-09-23",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "1844-09-28",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "1844-10-05",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "1845-04-22",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "1845-04-28",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "1845-06-11",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "1845-10-02",
+   "title": "Rosh Hashana 5606"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "1845-10-11",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "1845-10-16",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "1845-10-23",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "1900-04-14",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "1900-04-20",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "1900-06-03",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "1900-09-24",
+   "title": "Rosh Hashana 5661"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "1900-10-03",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "1900-10-08",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "1900-10-15",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "1948-04-24",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "1948-04-30",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "1948-06-13",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "1948-10-04",
+   "title": "Rosh Hashana 5709"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "1948-10-13",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "1948-10-18",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "1948-10-25",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2000-04-20",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2000-04-26",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2000-06-09",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2000-09-30",
+   "title": "Rosh Hashana 5761"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2000-10-09",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2000-10-14",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2000-10-21",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2024-04-23",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2024-04-29",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2024-06-12",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2024-10-03",
+   "title": "Rosh Hashana 5785"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2024-10-12",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2024-10-17",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2024-10-24",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2025-04-13",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2025-04-19",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2025-06-02",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2025-09-23",
+   "title": "Rosh Hashana 5786"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2025-10-02",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2025-10-07",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2025-10-14",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2026-04-02",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2026-04-08",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2026-05-22",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2026-09-12",
+   "title": "Rosh Hashana 5787"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2026-09-21",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2026-09-26",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2026-10-03",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2027-04-22",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2027-04-28",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2027-06-11",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2027-10-02",
+   "title": "Rosh Hashana 5788"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2027-10-11",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2027-10-16",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2027-10-23",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2028-04-11",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2028-04-17",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2028-05-31",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2028-09-21",
+   "title": "Rosh Hashana 5789"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2028-09-30",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2028-10-05",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2028-10-12",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2029-03-31",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2029-04-06",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2029-05-20",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2029-09-10",
+   "title": "Rosh Hashana 5790"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2029-09-19",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2029-09-24",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2029-10-01",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2030-04-18",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2030-04-24",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2030-06-07",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2030-09-28",
+   "title": "Rosh Hashana 5791"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2030-10-07",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2030-10-12",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2030-10-19",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2050-04-07",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2050-04-13",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2050-05-27",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2050-09-17",
+   "title": "Rosh Hashana 5811"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2050-09-26",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2050-10-01",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2050-10-08",
+   "title": "Shmini Atzeret"
+  },
+  {
+   "id": "unleavened-1",
+   "gregorian": "2100-04-24",
+   "title": "Pesach I"
+  },
+  {
+   "id": "unleavened-7",
+   "gregorian": "2100-04-30",
+   "title": "Pesach VII"
+  },
+  {
+   "id": "weeks",
+   "gregorian": "2100-06-13",
+   "title": "Shavuot"
+  },
+  {
+   "id": "trumpets",
+   "gregorian": "2100-10-04",
+   "title": "Rosh Hashana 5861"
+  },
+  {
+   "id": "atonement",
+   "gregorian": "2100-10-13",
+   "title": "Yom Kippur"
+  },
+  {
+   "id": "tabernacles-1",
+   "gregorian": "2100-10-18",
+   "title": "Sukkot I"
+  },
+  {
+   "id": "eighth-day",
+   "gregorian": "2100-10-25",
+   "title": "Shmini Atzeret"
+  }
+ ]
+}

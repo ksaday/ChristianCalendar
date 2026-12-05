@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabbath Calendar v2 — overview and detail pages smoke tests</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 1.5rem; }
+  table { border-collapse: collapse; margin-top: 1rem; } td, th { border: 1px solid #ccc; padding: 4px 8px; vertical-align: top; }
+  .pass { color: #2d6a2d; } .fail { color: #8b1a1a; font-weight: 700; }
+  iframe { width: 1200px; height: 800px; border: 1px solid #999; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>Overview (master) and band detail pages — T-MD-01 … T-MD-07</h1>
+<p id="status">Running…</p>
+<table id="results"><thead><tr><th>ID</th><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table>
+<iframe id="app" src="../../index.html#j=2461380&z=week" title="application under test"></iframe>
+<script type="module">
+  const results = [];
+  const record = (id, check, ok, detail = '') => {
+    results.push({ id, check, ok, detail });
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${id}</td><td>${check}</td><td class="${ok ? 'pass' : 'fail'}">${ok ? 'pass' : 'FAIL'} ${detail}</td>`;
+    document.querySelector('#results tbody').appendChild(tr);
+  };
+  const frame = document.getElementById('app');
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const waitFor = async (fn, ms = 8000) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { try { const v = fn(); if (v) return v; } catch {} await sleep(40); } return false; };
+  const load = (url) => new Promise(r => { frame.addEventListener('load', r, { once: true }); frame.src = url; });
+  const d = () => frame.contentDocument, w = () => frame.contentWindow, $ = (id) => d().getElementById(id);
+  try {
+    await new Promise(r => frame.addEventListener('load', r, { once: true }));
+    await waitFor(() => $('plot') && $('plot').querySelector('.track'));
+    // T-MD-01: the overview reproduces the Codex layout values for 5 December 2026
+    const ticks = [...d().querySelectorAll('#plot .track')].map(t => t.querySelector('.tick.selected').textContent);
+    record('T-MD-01', 'overview 5 Dec 2026: Sabbath #104,026 · 25 Kislev 5787 · 22 November 2026 CE · 5 December 2026 CE · Month 10 · Day 27 · 2026',
+      $('headline').textContent === 'Sabbath #104,026' && ticks.slice(0, 5).join(' / ') === '#104,026 / 25 Kislev 5787 / 22 November 2026 CE / 5 December 2026 CE / Month 10 · Day 27 · 2026', ticks.join(' / '));
+    // T-MD-02: seven bands, each name links to its detail page with the same hash
+    const links = [...d().querySelectorAll('#plot .track strong a')].map(a => a.getAttribute('href'));
+    record('T-MD-02', 'seven bands; each name links to timeline.html?band=<id>#j=2461380&z=week',
+      links.length === 7 && ['sabbath', 'hebrew', 'julian', 'gregorian', 'chinese', 'civil', 'p1844'].every((b, i) => links[i] === `timeline.html?band=${b}#j=2461380&z=week`), links.join(' '));
+    // T-MD-03: Find by Hebrew date 1 Tishri 5787 → Saturday 12 September 2026, a ritual Sabbath (✦ on the Hebrew tick)
+    const mode = $('mode'); mode.value = 'hebrew'; mode.dispatchEvent(new Event('change'));
+    await waitFor(() => $('fields').querySelector('[name=year]'));
+    $('fields').querySelector('[name=year]').value = '5787'; $('fields').querySelector('[name=month]').value = '7'; $('fields').querySelector('[name=day]').value = '1';
+    $('search').requestSubmit();
+    await waitFor(() => w().location.hash.includes('j=2461296'));
+    const heb = d().querySelectorAll('#plot .track')[1].querySelector('.tick.selected');
+    record('T-MD-03', 'Find by Hebrew 1 Tishri 5787 → 12 September 2026; the Hebrew tick is marked as a rest day; the readout names the Feast of Trumpets',
+      w().location.hash.includes('j=2461296') && heb.classList.contains('rest') && $('list').textContent.includes('Feast of Trumpets'), w().location.hash);
+    // T-MD-04: scale and stepping
+    const sc = $('scale'); sc.value = 'year'; sc.dispatchEvent(new Event('change'));
+    const g = d().querySelectorAll('#plot .track')[3].querySelectorAll('.tick');
+    record('T-MD-04', 'year scale: Gregorian ticks one year apart', g[1].textContent === '12 September 2025 CE' && g[3].textContent === '12 September 2027 CE', [...g].map(x => x.textContent).join(' | '));
+    // T-MD-05: the 1844 band and counter
+    record('T-MD-05', 'counter and 1844 band show days since 22 October 1844', /^\d{2},\d{3} days since Tuesday, 22 October 1844/.test($('counter').textContent) && d().querySelectorAll('#plot .track')[6].querySelector('.tick.selected').textContent.startsWith('Day '), $('counter').textContent.slice(0, 50));
+    // T-MD-06: every detail page renders its panel and only its rows
+    const expect = { sabbath: ['sabbath'], hebrew: ['hebrew'], julian: ['julian'], gregorian: ['gregorian'], chinese: ['chinese'], civil: ['civil'], p1844: ['p1844'], events: ['events'], eclipses: ['eclipses', 'recorded'] };
+    const bad = [];
+    for (const [band, rows] of Object.entries(expect)) {
+      await load(`../../timeline.html?band=${band}&t=${Date.now()}#j=2461301&z=month`);
+      const ok = await waitFor(() => { const p = $('bandPanel'); return p && !p.hidden && p.innerHTML.length > 200 && (band !== 'eclipses' || p.textContent.includes('Lunar eclipse')); }, 15000);
+      const ids = [...d().querySelectorAll('#rows g.row')].map(g => g.getAttribute('class').replace('row row-', ''));
+      const want = ['sabbath', ...rows.filter(r => r !== 'sabbath'), 'markers'];
+      const order = ['sabbath', 'p1844', 'julian', 'gregorian', 'civil', 'hebrew', 'chinese', 'events', 'eclipses', 'recorded', 'markers'];
+      want.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      if (!ok || ids.join() !== want.join() || $('bandTitle').textContent === '') bad.push(`${band}: rows ${ids.join(',')} panel ${ok ? 'ok' : 'missing'}`);
+    }
+    record('T-MD-06', 'all nine detail pages render their panel with only the Sabbath row, their own row(s) and the markers', bad.length === 0, bad.join(' ; '));
+    // T-MD-07: Hebrew detail: Tishri 5787 grid marks the appointed times; table lists 12 appointed times incl. 7 rest days
+    await load(`../../timeline.html?band=hebrew&t=${Date.now()}#j=2461301&z=month`);
+    await waitFor(() => d().querySelector('table.feasts'));
+    const rest = d().querySelectorAll('table.feasts tr.k-rest').length, all = d().querySelectorAll('table.feasts tbody tr').length;
+    const marked = d().querySelectorAll('.month-grid td.marked').length;
+    const ritual = d().querySelectorAll('#rows .row-hebrew .ritual').length;
+    record('T-MD-07', 'Hebrew detail: 12 appointed times, 7 rest days, Tishri grid marks 10 days (1, 10, 15–21, 22), rest-day diamonds on the Hebrew row', all === 12 && rest === 7 && marked === 10 && ritual >= 4, `${all} rows, ${rest} rest, ${marked} marked, ${ritual} diamonds`);
+  } catch (e) { record('harness', 'unexpected error', false, String(e && e.stack || e)); }
+  const failed = results.filter(r => !r.ok).length;
+  const st = document.getElementById('status');
+  st.textContent = failed ? `${failed} of ${results.length} checks FAILED` : `ALL ${results.length} CHECKS PASSED`;
+  st.className = failed ? 'fail' : 'pass';
+  window.__smoke = results;
+</script>
+</body>
+</html>

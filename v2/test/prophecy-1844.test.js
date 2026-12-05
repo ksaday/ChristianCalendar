@@ -71,13 +71,13 @@ test('T-1844-05 days and Sabbaths since 22 October 1844', () => {
   assert.equal(s.sabbaths, 9503n);
 });
 
-test('T-1844-06 the timeline no longer draws the Julian row; the guide has the tracing section and its links', () => {
+test('T-1844-06 the Julian row is drawn only on its detail page; the guide has the tracing section and its links', () => {
   const rr = readFileSync(new URL('../src/ui/render-rows.js', import.meta.url), 'utf8');
-  assert.match(rr, /if \(a\.id === 'julian'\) continue;/);
+  assert.match(rr, /if \(a\.id === 'julian' && !state\.showJulian\) continue;/);
   const guide = readFileSync(new URL('../guide.html', import.meta.url), 'utf8');
   assert.match(guide, /id="tracing-1844"/);
   assert.match(guide, /id="counting"/);
-  for (const j of ['1554686', '1733205', '2394464', '2394833', '2394862']) assert.match(guide, new RegExp(`index\\.html#j=${j}&amp;z=`));
+  for (const j of ['1554686', '1733205', '2394464', '2394833', '2394862']) assert.match(guide, new RegExp(`timeline\\.html\\?band=p1844#j=${j}&amp;z=`));
   assert.equal(jdnFromJulian(-456n, 7, 1), 1554686n);
   assert.equal(RABBINIC_ATONEMENT_1844, 2394833n);
 });

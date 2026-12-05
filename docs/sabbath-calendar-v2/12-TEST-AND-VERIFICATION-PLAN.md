@@ -160,6 +160,13 @@ T-1844-01…06 (`test/prophecy-1844.test.js`), T-UI-21, T-UI-22; axe-core now al
 `guide.html` (`a11y.html?target=guide.html`). Node 106/106; ui-smoke 20/20; axe 0 violations on
 both pages. Details in doc 19 §6.
 
+### 7.6 Overview, detail pages and Hebrew feasts record (2026-12-05)
+
+T-FEAST-01…04 (`test/hebrew-feasts.test.js`, Hebcal vectors), T-MD-01…07
+(`test/browser/master-smoke.html`, run by `npm run check:browser`); `ui-smoke.html` now targets
+`timeline.html`; axe-core audits the overview, the full timeline, the Hebrew detail page and the
+guide. Details in doc 20 §4.
+
 ## 8. Traceability matrix (requirement → tests)
 
 | Requirement | Tests |

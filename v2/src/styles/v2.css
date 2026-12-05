@@ -203,3 +203,41 @@ body { background: var(--parchment); color: var(--ink); font-family: var(--font-
 .p1844 { cursor: pointer; }
 .evt-diamond.key-1844 { fill: var(--wine); stroke: #4A1622; stroke-width: 1.5; }
 .evt-label.key-1844 { font-weight: 700; fill: var(--wine); }
+
+/* ---------- band detail pages (doc 20) ---------- */
+.band-head { max-width: 1280px; margin: 0.8rem auto 0; padding: 0 1rem; }
+.band-head h2 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; color: var(--midnight); margin: 0.2rem 0; }
+.band-head p { margin: 0.2rem 0; } .band-head a { color: var(--wine); }
+.band-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; }
+.band-panel h2 { font-family: var(--font-display); font-weight: 400; color: var(--midnight); font-size: 1.35rem; margin: 1.2rem 0 0.4rem; }
+.band-panel h3 { font-family: var(--font-display); font-weight: 400; color: var(--wine); font-size: 1.1rem; margin: 1rem 0 0.3rem; }
+.band-panel .note { font-size: 0.9rem; color: var(--ink-soft); }
+.table-wrap { overflow-x: auto; }
+table.list { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+table.list th, table.list td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+table.list th { background: var(--gold-wash); font-weight: 600; }
+table.list tr.cur td { background: var(--olive-wash); }
+table.feasts tr.k-rest td:first-child strong { color: var(--wine); }
+.badge.rest { color: var(--wine); border-color: var(--wine); background: #F7EDEF; }
+.badge.period { color: var(--midnight); border-color: var(--midnight); background: #E9EEF7; }
+.badge.feast { color: var(--gold-deep); border-color: var(--gold-deep); background: var(--gold-wash); }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--wine); text-decoration: underline; cursor: pointer; text-align: left; }
+.month-grid { max-width: 760px; }
+.mg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mg-head h3 { margin: 0 !important; text-align: center; flex: 1; }
+.month-grid table { border-collapse: collapse; width: 100%; table-layout: fixed; margin-top: 8px; }
+.month-grid th { font-size: 0.78rem; color: var(--ink-soft); padding: 4px; } .month-grid th.sab { color: var(--gold-deep); }
+.month-grid td { border: 1px solid var(--line); padding: 0; height: 74px; vertical-align: top; }
+.month-grid td.pad { background: #F5F2EA; }
+.month-grid td.sab { background: var(--gold-wash); }
+.month-grid td.cur { outline: 2px solid var(--olive); outline-offset: -2px; }
+.month-grid .cell { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; height: 100%; border: 0; background: none; padding: 4px 5px; font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
+.month-grid .dn { font-size: 1.05rem; font-weight: 600; }
+.month-grid .sn { font-size: 0.7rem; font-weight: 700; color: #FFFDF7; background: var(--seal); border-radius: 3px; padding: 0 4px; }
+.month-grid .gd { font-size: 0.68rem; color: var(--ink-soft); }
+.month-grid .mk { font-size: 0.66rem; line-height: 1.15; border-radius: 3px; padding: 0 3px; }
+.month-grid .mk.rest { background: var(--wine); color: #FFFDF7; font-weight: 600; }
+.month-grid .mk.period { background: #E9EEF7; color: var(--midnight); }
+.month-grid .mk.feast { background: var(--gold-wash); color: var(--gold-deep); font-weight: 600; }
+@media (max-width: 600px) { .month-grid td { height: 64px; } .month-grid .gd, .month-grid .mk.period { display: none; } }
+.ritual { cursor: pointer; } .ritual-diamond { fill: var(--wine); stroke: #4A1622; stroke-width: 1; } .ritual-label { font-size: 9.5px; fill: var(--wine); font-weight: 600; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
