@@ -19,6 +19,9 @@ import { serialize, parse } from '../timeline/url-state.js';
 import { since1844, OCT_22_1844 } from '../markers/prophecy-1844.js';
 import { appointedOn } from '../markers/hebrew-feasts.js';
 import { BANDS } from './band-panels.js';
+import { erasBetween, layoutLanes, BAND_ERAS } from '../markers/eras.js';
+import { charactersBetween } from '../markers/characters.js';
+import { eventsBetween } from '../markers/events.js';
 import { fmtInt } from './format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -136,6 +139,8 @@ function render(announce = true) {
     name.append(a);
     if (subName[id]) name.append(node('small', subName[id]()));
     track.append(name, rail);
+    const lanes = laneBox(id, j, radius, percent);
+    if (lanes) track.append(node('span', '', 'lane-gap'), lanes);
     plot.append(track);
 
     const entry = node('div');
@@ -154,6 +159,61 @@ function render(announce = true) {
   lastHash = hash;
   document.title = `${heading} — Sabbath Calendar`;
   if (announce) $('announcement').textContent = `${heading}. ${sub}`;
+}
+
+/** Era bars (and, on the Hebrew band, Bible people and events) under a band's rail. */
+function laneBox(id, j, r, percent) {
+  const s = j - r, e = j + r;
+  const pct = (d) => Math.min(100, Math.max(0, percent(d)));
+  const box = node('div', '', 'lanes');
+  let rows = 0;
+  if (BAND_ERAS[id]) {
+    const L = layoutLanes(erasBetween(id, s, e), 3);
+    for (const x of L.placed) {
+      const bar = node('a', `${x.name} · ${x.years}`, 'era-bar');
+      bar.href = `timeline.html?band=${id}#j=${x.start > s ? x.start : j}&z=century`;
+      bar.style.left = pct(x.start) + '%'; bar.style.right = (100 - pct(x.end + 1n)) + '%';
+      bar.style.top = (x.lane * 20) + 'px'; bar.style.background = x.color;
+      bar.title = `${x.name} — ${x.years}. Source: ${x.source}`;
+      box.append(bar);
+    }
+    rows = L.lanes;
+  }
+  if (id === 'hebrew') {
+    const P = layoutLanes(charactersBetween(s, e), 3);
+    for (const c of P.placed) {
+      const bar = node('a', `${c.name} · AM ${c.from}–${c.to}`, 'person-bar' + (c.kind === 'reign' ? ' reign' : ''));
+      bar.href = `timeline.html?band=hebrew#j=${c.start > s ? c.start : j}&z=century`;
+      bar.style.left = pct(c.start) + '%'; bar.style.right = (100 - pct(c.end + 1n)) + '%';
+      bar.style.top = ((rows + c.lane) * 20) + 'px';
+      bar.title = `${c.name} — AM ${c.from}–${c.to} (Seder Olam). ${c.basis}`;
+      box.append(bar);
+    }
+    rows += P.lanes;
+    const ev = eventsBetween('seder-olam', s, e, 'BC/AD');
+    if (ev.length) {
+      const railPx = Math.max(200, ($('plot').clientWidth || 1000) - 130);
+      let lastEndPct = -Infinity;
+      for (const r of ev.slice().sort((a, b) => (a.position.start < b.position.start ? -1 : 1))) {
+        const p = r.position;
+        const at = pct(p.kind === 'band' ? (p.start + p.end) / 2n : p.start);
+        const widthPct = ((r.event.label.length + 2) * 6.2 / railPx) * 100;
+        const labelled = at >= lastEndPct && at + widthPct <= 100;
+        if (labelled) lastEndPct = at + widthPct + 1;
+        const m = node('a', labelled ? '◆ ' + r.event.label : '◆', 'bible-ev');
+        m.setAttribute('aria-label', `${r.event.label}, ${p.figure} (Seder Olam)`);
+        m.href = `timeline.html?band=hebrew#j=${p.jump}&z=year`;
+        m.style.left = at + '%';
+        m.style.top = (rows * 20) + 'px';
+        m.title = `${r.event.label} (${r.event.ref}) — ${p.figure} [Seder Olam]. ${p.basis}`;
+        box.append(m);
+      }
+      rows += 1;
+    }
+  }
+  if (!rows) return null;
+  box.style.height = (rows * 20) + 'px';
+  return box;
 }
 
 function select(d) { selected = toBigInt(d); $('error').textContent = ''; render(); }

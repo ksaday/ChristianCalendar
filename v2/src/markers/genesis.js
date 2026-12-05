@@ -51,7 +51,8 @@ export function birthYears(opts = {}) {
   let flood = null;
   for (const p of PATRIARCHS) {
     const born = am.get(p.id);
-    if (p.id === 'noah') { flood = born + FLOOD_IN_NOAHS_YEAR; am.set('flood', flood); am.set('shem', born + p.ageAtSon); continue; }
+    // Shem was 100 "two years after the flood" (Gen 11:10), so born AM Flood + 2 − 100 (not Noah's 500th year, Gen 5:32)
+    if (p.id === 'noah') { flood = born + FLOOD_IN_NOAHS_YEAR; am.set('flood', flood); am.set('shem', flood + ARPACHSHAD_AFTER_FLOOD - 100); continue; }
     if (p.id === 'shem') { am.set('arpachshad', flood + ARPACHSHAD_AFTER_FLOOD); continue; }
     if (p.id === 'terah') { am.set('abraham', born + abramAtTerah); continue; }
     am.set(p.son, born + p.ageAtSon);

@@ -10,6 +10,8 @@ import { ANCHOR_JDN, cycleOf, describeDay } from '../core/chronology.js';
 import { adapters } from '../calendars/registry.js';
 import { sabbathTicks, calendarTicks, markerTicks } from '../timeline/ticks.js';
 import { ritualSabbathsBetween } from '../markers/hebrew-feasts.js';
+import { erasBetween, layoutLanes, BAND_ERAS } from '../markers/eras.js';
+import { charactersBetween } from '../markers/characters.js';
 import { milestonesBetween, getReckoning, since1844, OCT_22_1844, SOURCES_1844, eventsBetween, EPOCHS, getSystem, civilDayLabel, eclipsesBetween, countBetween, describeEclipse, CANON_FIRST_YEAR, CANON_LAST_YEAR } from '../markers/index.js';
 import { fmtInt } from './format.js';
 
@@ -49,6 +51,75 @@ function badge(g, width, y0, cert, text, title) {
 
 const diamond = (x, y, r, cls) => el('path', { class: cls, d: `M${x} ${y - r} L${x + r * 0.85} ${y} L${x} ${y + r} L${x - r * 0.85} ${y} Z` });
 
+const ERA_LANE = 13, PEOPLE_LANE = 11, EVENT_LANE = 15;
+const LANE_SPAN_LIMIT = 40_000_000n;     // about 110,000 years: beyond this the lanes are left out
+
+/** Lane content and extra height for a row. */
+function laneLayout(rowId, vp) {
+  const none = { extra: 0, eras: [], people: [], events: [], hiddenEras: 0, hiddenPeople: 0, eraLanes: 0, peopleLanes: 0 };
+  if (vp.spanDays > LANE_SPAN_LIMIT) return none;
+  const out = { ...none };
+  if (BAND_ERAS[rowId]) {
+    const L = layoutLanes(erasBetween(rowId, vp.start, vp.end), 4);
+    out.eras = L.placed; out.eraLanes = L.lanes; out.hiddenEras = L.hidden.length;
+  }
+  if (rowId === 'hebrew') {
+    const P = layoutLanes(charactersBetween(vp.start, vp.end), 5);
+    out.people = P.placed; out.peopleLanes = P.lanes; out.hiddenPeople = P.hidden.length;
+    out.events = eventsBetween('seder-olam', vp.start, vp.end, 'BC/AD');
+  }
+  out.extra = out.eraLanes * ERA_LANE + out.peopleLanes * PEOPLE_LANE + (out.events.length ? EVENT_LANE : 0) + (out.eraLanes || out.peopleLanes || out.events.length ? 3 : 0);
+  return out;
+}
+
+/** Draw the lanes of a row: coloured era bars, then people bars and events (Hebrew row). */
+function drawLanes(g, lay, vp, top, width, dayLabel) {
+  if (!lay.extra) return;
+  const clipX = (j) => Math.min(Math.max(vp.x(j), 0), width);
+  for (const e of lay.eras) {
+    const x0 = clipX(e.start), x1 = clipX(e.end + 1n), y = top + 2 + e.lane * ERA_LANE;
+    const bar = el('g', { class: 'era', role: 'listitem', 'data-jdn': (e.start > vp.start ? e.start : vp.start).toString(), tabindex: 0, 'aria-label': `${e.name}, ${e.years}` });
+    bar.appendChild(el('rect', { class: 'era-bar', x: x0, y, width: Math.max(x1 - x0, 2), height: ERA_LANE - 2, rx: 3, fill: e.color }));
+    const lx = Math.max(x0, LABEL_W) + 4, text = `${e.name} · ${e.years}`;
+    const room = x1 - lx - 4;
+    const shown = room > text.length * 5.6 ? text : room > e.name.length * 5.6 ? e.name : room > 24 ? clip(e.name, Math.floor(room / 5.6)) : '';
+    if (shown) bar.appendChild(el('text', { class: 'era-label', x: lx, y: y + 9 }, shown));
+    bar.appendChild(el('title', {}, `${e.name} — ${e.years}\nSource: ${e.source}`));
+    g.appendChild(bar);
+  }
+  const pTop = top + 2 + lay.eraLanes * ERA_LANE;
+  for (const p of lay.people) {
+    const x0 = clipX(p.start), x1 = clipX(p.end + 1n), y = pTop + p.lane * PEOPLE_LANE;
+    const bar = el('g', { class: `person ${p.kind}`, role: 'listitem', 'data-jdn': (p.start > vp.start ? p.start : vp.start).toString(), tabindex: 0, 'aria-label': `${p.name}, AM ${p.from}–${p.to} (Seder Olam)` });
+    bar.appendChild(el('rect', { class: 'person-bar', x: x0, y, width: Math.max(x1 - x0, 2), height: PEOPLE_LANE - 2, rx: 4 }));
+    const lx = Math.max(x0, LABEL_W) + 3, text = `${p.name} · AM ${p.from}–${p.to}`, room = x1 - lx - 3;
+    const shown = room > text.length * 5.2 ? text : room > p.name.length * 5.2 ? p.name : '';
+    if (shown) bar.appendChild(el('text', { class: 'person-label', x: lx, y: y + 7.5 }, shown));
+    bar.appendChild(el('title', {}, `${p.name} — AM ${p.from}–${p.to} (Seder Olam)\n${p.basis}\nTradition: the ages are the Masoretic text's; the years are the Seder Olam count.`));
+    g.appendChild(bar);
+  }
+  if (lay.events.length) {
+    const y = pTop + lay.peopleLanes * PEOPLE_LANE + 7;
+    let lastEnd = -Infinity;
+    const labelLayer = el('g', { class: 'evt-labels', 'aria-hidden': 'true' });
+    for (const r of lay.events) {
+      const p = r.position;
+      const x = p.kind === 'band' ? (clipX(p.start) + clipX(p.end + 1n)) / 2 : clipX(p.start) + vp.pxPerDay / 2;
+      const mk = el('g', { class: 'bible-event', role: 'listitem', 'data-jdn': p.jump.toString(), tabindex: 0, 'aria-label': `${r.event.label}: ${p.figure} (Seder Olam)` });
+      mk.appendChild(diamond(x, y, 5, 'bible-event-diamond'));
+      const fits = labelFits(lastEnd, x + 7, r.event.label);
+      if (fits !== null && x + 7 < width - 20) { lastEnd = fits; labelLayer.appendChild(el('text', { class: 'bible-event-label', x: x + 7, y: y + 3.5, 'data-jdn': p.jump.toString() }, r.event.label)); }
+      mk.appendChild(el('title', {}, `${r.event.label} (${r.event.ref}) — ${p.figure} [Seder Olam]\n${p.basis}`));
+      g.appendChild(mk);
+    }
+    g.appendChild(labelLayer);
+  }
+  const more = [];
+  if (lay.hiddenEras) more.push(`+${lay.hiddenEras} more era${lay.hiddenEras > 1 ? 's' : ''}`);
+  if (lay.hiddenPeople) more.push(`+${lay.hiddenPeople} more people`);
+  if (more.length) g.appendChild(el('text', { class: 'lane-more', x: width - 8, y: top + 10, 'text-anchor': 'end' }, more.join(' · ')));
+}
+
 /**
  * @param {SVGSVGElement} svg
  * @param {{cursorJdn: bigint, rows: Record<string, boolean>, era: string, todayJdn: bigint, describe: any, eventSystem: string, canon: {status: string, solar: any, lunar: any, error?: string}, recorded: any[]}} state
@@ -70,7 +141,11 @@ export function renderRows(svg, state, vp) {
   if (state.rows.recorded) rowSpecs.push({ id: 'recorded', name: 'Eclipses', sub: 'recorded in history' });
   if (state.rows.markers) rowSpecs.push({ id: 'markers', name: 'Markers', sub: 'reference points' });
 
-  const width = vp.widthPx, height = TOP_PAD + rowSpecs.length * ROW_H + 4;
+  // lanes above each row: eras of world history (doc 21); on the Hebrew row also Bible people and events
+  const layouts = rowSpecs.map(row => laneLayout(row.id, vp));
+  const tops = []; let acc = TOP_PAD;
+  for (const l of layouts) { tops.push(acc); acc += ROW_H + l.extra; }
+  const width = vp.widthPx, height = acc + 4;
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.setAttribute('width', width); svg.setAttribute('height', height);
   while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -80,9 +155,10 @@ export function renderRows(svg, state, vp) {
   const dayLabel = (jdn) => civilDayLabel(jdn, state.era);
 
   rowSpecs.forEach((row, i) => {
-    const y0 = TOP_PAD + i * ROW_H, yLine = y0 + ROW_H * 0.55;
+    const top = tops[i], lay = layouts[i];
+    const y0 = top + lay.extra, yLine = y0 + ROW_H * 0.55;
     const g = el('g', { class: `row row-${row.id}`, role: 'list', 'aria-label': `${row.name} row${row.id === 'eclipses' || row.id === 'recorded' ? ' (' + row.sub + ')' : ''}` });
-    g.appendChild(el('rect', { class: `row-band ${row.id}`, x: 0, y: y0, width, height: ROW_H }));
+    g.appendChild(el('rect', { class: `row-band ${row.id}`, x: 0, y: top, width, height: ROW_H + lay.extra }));
 
     if (row.id === 'sabbath') {
       // shade the cursor's cycle when it is wide enough to see
@@ -315,6 +391,8 @@ export function renderRows(svg, state, vp) {
       const empty = el('text', { class: 'sr-only-svg', x: LABEL_W + 8, y: yLine + 4, role: 'listitem', 'aria-label': `No ${row.id === 'events' ? 'dated Bible events' : row.id === 'p1844' ? 'milestones of the 2300-day reckoning' : row.id === 'recorded' ? 'recorded eclipses' : row.id === 'eclipses' ? 'individual eclipses' : 'items'} in view` }, '');
       g.appendChild(empty);
     }
+
+    drawLanes(g, lay, vp, top, width, dayLabel);
 
     // row label (drawn last so it sits above ticks)
     const lab = el('g', { class: 'row-label-g' });

@@ -241,3 +241,19 @@ table.feasts tr.k-rest td:first-child strong { color: var(--wine); }
 .month-grid .mk.feast { background: var(--gold-wash); color: var(--gold-deep); font-weight: 600; }
 @media (max-width: 600px) { .month-grid td { height: 64px; } .month-grid .gd, .month-grid .mk.period { display: none; } }
 .ritual { cursor: pointer; } .ritual-diamond { fill: var(--wine); stroke: #4A1622; stroke-width: 1; } .ritual-label { font-size: 9.5px; fill: var(--wine); font-weight: 600; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+
+/* ---------- eras, Bible people and events (doc 21) ---------- */
+.era { cursor: pointer; }
+.era-tint { opacity: 0.07; }
+.era-bar { opacity: 0.95; }
+.era-label { font-size: 9px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.02em; pointer-events: none; }
+.era:hover .era-bar, .era:focus-visible .era-bar { stroke: #1B2240; stroke-width: 1.5; }
+.person { cursor: pointer; }
+.person-bar { fill: #F1DFAE; stroke: #B0842C; stroke-width: 1; }
+.person.reign .person-bar { fill: #F3D5DB; stroke: var(--wine); }
+.person-label { font-size: 8.5px; fill: #3D2E0B; font-weight: 600; pointer-events: none; }
+.bible-event { cursor: pointer; }
+.bible-event-diamond { fill: #B0842C; stroke: #6E4E12; stroke-width: 1; }
+.bible-event-label { font-size: 9.5px; fill: #5A3F0E; font-weight: 600; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.lane-more { font-size: 9px; fill: var(--ink-soft); font-style: italic; }
+.era-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }

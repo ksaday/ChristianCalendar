@@ -16,6 +16,8 @@ import { appointedTimes, appointedOn } from '../markers/hebrew-feasts.js';
 import { RECKONINGS, since1844, SOURCES_1844, OCT_22_1844 } from '../markers/prophecy-1844.js';
 import { resolvedEvents, getSystem, GROUPS, civilDayLabel, eclipsesBetween, nextEclipse, previousEclipse, describeEclipse, CANON_CREDIT } from '../markers/index.js';
 import { fmtInt, ordinal } from './format.js';
+import { erasFor, ERA_SETS, BAND_ERAS } from '../markers/eras.js';
+import { charactersWithDates } from '../markers/characters.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const jump = (jdn, text, cls = 'btn jump') => `<button type="button" class="${cls}" data-jdn="${jdn}">${esc(text)}</button>`;
@@ -24,7 +26,7 @@ const civil = (j) => civilDayLabel(j);
 
 export const BANDS = Object.freeze([
   { id: 'sabbath', name: 'Sabbath', blurb: 'The unbroken seven-day cycle, numbered from Sabbath #1 (Saturday 4 April AD 33).' },
-  { id: 'hebrew', name: 'Hebrew', blurb: 'The fixed Hebrew calendar with the appointed times of Leviticus 23: the seven annual rest days ("ritual Sabbaths") and the feast periods, as kept in the Land of Israel.' },
+  { id: 'hebrew', name: 'Hebrew', blurb: 'The fixed Hebrew calendar with the appointed times of Leviticus 23 (the seven annual rest days, or "ritual Sabbaths", and the feast periods, as kept in the Land of Israel), the people and events of the Bible in Seder Olam years, and the eras of Israel and Judah.' },
   { id: 'julian', name: 'Julian', blurb: 'The Julian calendar, extended backwards with its regular leap rule; the Roman calendar of 45 BC – AD 8 by nine scholarly reconstructions.' },
   { id: 'gregorian', name: 'Gregorian', blurb: 'The Gregorian calendar, in force from 15 October 1582 and extended backwards before that.' },
   { id: 'chinese', name: 'Chinese', blurb: 'The Chinese lunisolar calendar by modern astronomical rules, 1645–2200.' },
@@ -184,11 +186,28 @@ function eclipsesPanel(s) {
     <p class="note">${esc(CANON_CREDIT)}.</p>`;
 }
 
+/** The eras drawn on a band, as a table (doc 21). */
+function erasTable(bandId, s) {
+  const eras = erasFor(bandId);
+  if (!eras.length) return '';
+  const sets = (BAND_ERAS[bandId] || []).map(x => ERA_SETS[x].name).join(' · ');
+  return `<h2>Eras on this band <span class="sub">· ${esc(sets)}</span></h2>
+    <div class="table-wrap"><table class="list eras"><thead><tr><th>Nation or era</th><th>Years</th><th>Source</th></tr></thead><tbody>${eras.map(e => `<tr${e.start <= s.cursorJdn && s.cursorJdn <= e.end ? ' class="cur"' : ''}><td><span class="era-swatch" style="background:${e.color}"></span>${jump(e.start, e.name, 'linkbtn')}</td><td>${esc(e.years)}</td><td class="sub">${esc(e.source)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/** People of the Bible on the Hebrew band. */
+function peopleTable(s) {
+  const rows = charactersWithDates().map(c => `<tr${c.start <= s.cursorJdn && s.cursorJdn <= c.end ? ' class="cur"' : ''}><td>${jump(c.start, c.name, 'linkbtn')}</td><td>AM ${c.from} – ${c.to}</td><td>${esc(greg(c.start).replace(/^\d+ \w+ /, ''))} – ${esc(greg(c.end).replace(/^\d+ \w+ /, ''))}</td><td class="sub">${esc(c.basis)}</td></tr>`).join('');
+  return `<h2>People of the Bible <span class="sub">· Seder Olam years</span></h2>
+    <p class="note">Lifespans (and two reigns) from the ages the Masoretic text gives, counted in the Anno Mundi years of the Seder Olam — the count behind the Hebrew calendar's year numbers. The ages are the text's; the absolute years are the tradition's, and other chronologies (Ussher, early-date) place them differently. Shown as gold bars on the Hebrew band; gold diamonds there are the Bible events of the same reckoning.</p>
+    <div class="table-wrap"><table class="list"><thead><tr><th>Person</th><th>Hebrew years</th><th>Civil years (Gregorian)</th><th>From the text</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 const PANELS = { sabbath: sabbathPanel, hebrew: hebrewPanel, julian: julianPanel, gregorian: gregorianPanel, chinese: chinesePanel, civil: civilPanel, p1844: p1844Panel, events: eventsPanel, eclipses: eclipsesPanel };
 
 /** Render the detail panel for a band into root. */
 export function renderBandPanel(root, bandId, s) {
   const f = PANELS[bandId];
-  root.innerHTML = f ? f(s) : '';
+  root.innerHTML = (f ? f(s) : '') + (bandId === 'hebrew' ? peopleTable(s) : '') + erasTable(bandId, s);
 }
 export { ordinal };

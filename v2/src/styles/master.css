@@ -31,3 +31,13 @@ footer.site{border-top:1px solid #cbc9be;margin-top:30px;padding:16px 0 30px;fon
 #metadata p{margin:.4rem 0;font-size:.92rem}
 #metadata .cert{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid;border-radius:4px;padding:0 5px;margin-left:4px}
 @media(max-width:680px){.mast nav{gap:10px;font-size:.8rem}}
+
+/* ---- eras, Bible people and events under each band (doc 21) ---- */
+.lanes{position:relative;margin:-4px 0 10px;overflow:hidden}
+.lanes a{position:absolute;height:17px;line-height:17px;border-radius:4px;font-size:.68rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;text-decoration:none;box-sizing:border-box;min-width:3px}
+.lanes .era-bar{color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25) inset;letter-spacing:.01em}
+.lanes .era-bar:hover,.lanes .person-bar:hover,.lanes .bible-ev:hover{filter:brightness(1.15);outline:1px solid #f4ce7c}
+.lanes .person-bar{background:#f1dfae;color:#3d2e0b;border:1px solid #b0842c}
+.lanes .person-bar.reign{background:#f3d5db;border-color:#c97a8a;color:#5a1b2a}
+.lanes .bible-ev{color:#f4ce7c;background:transparent;padding:0;transform:translateX(-5px);font-weight:600;overflow:visible}
+@media(max-width:680px){.lane-gap{display:none}}

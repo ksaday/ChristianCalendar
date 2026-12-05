@@ -167,6 +167,11 @@ T-FEAST-01…04 (`test/hebrew-feasts.test.js`, Hebcal vectors), T-MD-01…07
 `timeline.html`; axe-core audits the overview, the full timeline, the Hebrew detail page and the
 guide. Details in doc 20 §4.
 
+### 7.7 Eras and Bible people record (2026-12-05)
+
+T-ERA-01…04 and T-PPL-01 (`test/eras-people.test.js`), T-MD-08…09 (`master-smoke.html`).
+Node 115/115; browser checks all pass; axe 0 violations. Details in doc 21 §3.
+
 ## 8. Traceability matrix (requirement → tests)
 
 | Requirement | Tests |

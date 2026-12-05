@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<h1>Overview (master) and band detail pages — T-MD-01 … T-MD-07</h1>
+<h1>Overview (master) and band detail pages — T-MD-01 … T-MD-09</h1>
 <p id="status">Running…</p>
 <table id="results"><thead><tr><th>ID</th><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table>
 <iframe id="app" src="../../index.html#j=2461380&z=week" title="application under test"></iframe>
@@ -75,6 +75,21 @@
     const marked = d().querySelectorAll('.month-grid td.marked').length;
     const ritual = d().querySelectorAll('#rows .row-hebrew .ritual').length;
     record('T-MD-07', 'Hebrew detail: 12 appointed times, 7 rest days, Tishri grid marks 10 days (1, 10, 15–21, 22), rest-day diamonds on the Hebrew row', all === 12 && rest === 7 && marked === 10 && ritual >= 4, `${all} rows, ${rest} rest, ${marked} marked, ${ritual} diamonds`);
+    // T-MD-08: overview around 1000 BC at century scale shows era bars on the bands and Bible people on the Hebrew band
+    await load(`../../index.html?t=${Date.now()}#j=1356183&z=century`);
+    await waitFor(() => $('plot') && $('plot').querySelector('.lanes'));
+    const eraNames = [...d().querySelectorAll('#plot .era-bar')].map(a => a.textContent);
+    const people = [...d().querySelectorAll('#plot .person-bar')].map(a => a.textContent);
+    record('T-MD-08', 'overview 1000 BC: era bars (United monarchy, Western Zhou, Neo-Assyrian…) and people (David) shown',
+      eraNames.some(n => n.startsWith('United monarchy')) && eraNames.some(n => n.startsWith('Western Zhou')) && eraNames.some(n => n.startsWith('Neo-Assyrian')) && people.some(n => n.startsWith('David')), `${eraNames.length} eras, ${people.length} people`);
+    // T-MD-09: Hebrew detail at century zoom around the Exodus: eras, people bars and Bible events on the Hebrew row; people table
+    await load(`../../timeline.html?band=hebrew&t=${Date.now()}#j=1263000&z=century`);
+    await waitFor(() => d().querySelector('#rows .row-hebrew .person') && d().querySelector('#bandPanel table.eras'));
+    const rowPeople = [...d().querySelectorAll('#rows .row-hebrew .person')].map(p => p.getAttribute('aria-label'));
+    const rowEvents = [...d().querySelectorAll('#rows .row-hebrew .bible-event')].map(p => p.getAttribute('aria-label'));
+    const peopleRows = d().querySelectorAll('#bandPanel tbody tr').length;
+    record('T-MD-09', 'Hebrew row shows Moses and the Exodus (Seder Olam); detail panel lists people and eras',
+      rowPeople.some(l => l.startsWith('Moses, AM 2368–2488')) && rowEvents.some(l => l.startsWith('The Exodus: AM 2448')) && peopleRows >= 29 + 10, `${rowPeople.length} people, ${rowEvents.length} events, ${peopleRows} table rows`);
   } catch (e) { record('harness', 'unexpected error', false, String(e && e.stack || e)); }
   const failed = results.filter(r => !r.ok).length;
   const st = document.getElementById('status');
