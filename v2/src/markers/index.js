@@ -6,3 +6,5 @@ export * from './eclipses.js';
 export * from './recorded-eclipses.js';
 export * from './prophecy-1844.js';
 export * from './hebrew-feasts.js';
+export * from './eras.js';
+export * from './characters.js';

@@ -1,0 +1,154 @@
+/* ============================================================
+   Sabbath Calendar v2 — markers/eras.js
+   Nations, empires and eras of world history drawn as coloured
+   spans on each band (doc 21). Years as the English Wikipedia
+   article's infobox or lead gives them (retrieved 2026-12-05);
+   "c." marks an approximate year. Spans run from 1 January of the
+   first year to 31 December of the last (Julian before 1582).
+   Display only: nothing here touches the Sabbath count.
+   ============================================================ */
+
+import { toBigInt } from '../core/bigint-math.js';
+import { yearBand } from './systems.js';
+const yearCE = (y) => (y <= 0 ? `${1 - y} BCE` : `${y} CE`);
+
+const bc = (n) => 1 - n;          // 457 BC → astronomical −456
+const W = (title) => `Wikipedia, "${title}" (retrieved 2026-12-05)`;
+
+/** Vivid, distinct colours for era bars (white text passes 4.5:1 on each). */
+export const ERA_COLORS = Object.freeze(['#8E2B3A', '#1F5A86', '#6B4B9A', '#2F6B3A', '#A0461E', '#1C6E6E', '#7A3E7A', '#5B5F14', '#B03060', '#3B4FA8', '#8A5A00', '#2E6E8E']);
+
+/**
+ * id, name, from/to (astronomical years; to = null: to the present), approxFrom/approxTo, source.
+ * Sets are chosen per band in BAND_ERAS.
+ */
+export const ERA_SETS = Object.freeze({
+  world: { name: 'World empires', eras: [
+    { id: 'old-kingdom', name: 'Old Kingdom of Egypt', from: bc(2686), to: bc(2181), approxFrom: true, approxTo: true, source: W('Old Kingdom of Egypt') },
+    { id: 'akkad', name: 'Akkadian Empire', from: bc(2334), to: bc(2154), approxFrom: true, approxTo: true, source: W('Akkadian Empire') },
+    { id: 'middle-kingdom', name: 'Middle Kingdom of Egypt', from: bc(2055), to: bc(1650), approxFrom: true, approxTo: true, source: W('Middle Kingdom of Egypt') },
+    { id: 'old-babylon', name: 'Old Babylonian Empire', from: bc(1894), to: bc(1595), approxFrom: true, approxTo: true, source: W('Old Babylonian Empire') },
+    { id: 'hittites', name: 'Hittite Empire', from: bc(1650), to: bc(1190), approxFrom: true, approxTo: true, source: W('Hittites') },
+    { id: 'new-kingdom', name: 'New Kingdom of Egypt', from: bc(1570), to: bc(1069), approxFrom: true, approxTo: true, source: W('New Kingdom of Egypt') },
+    { id: 'neo-assyria', name: 'Neo-Assyrian Empire', from: bc(911), to: bc(609), source: W('Neo-Assyrian Empire') },
+    { id: 'neo-babylon', name: 'Neo-Babylonian Empire', from: bc(626), to: bc(539), source: W('Neo-Babylonian Empire') },
+    { id: 'achaemenid', name: 'Persian (Achaemenid) Empire', from: bc(550), to: bc(330), source: W('Achaemenid Empire') },
+    { id: 'roman-republic', name: 'Roman Republic', from: bc(509), to: bc(27), approxFrom: true, source: W('Roman Republic') },
+    { id: 'parthia', name: 'Parthian Empire', from: bc(247), to: 224, source: W('Parthian Empire') },
+    { id: 'seleucid', name: 'Seleucid Empire', from: bc(312), to: bc(63), source: W('Seleucid Empire') },
+    { id: 'ptolemaic', name: 'Ptolemaic Kingdom', from: bc(305), to: bc(30), source: W('Ptolemaic Kingdom') },
+    { id: 'roman-empire', name: 'Roman Empire', from: bc(27), to: 476, source: W('Roman Empire') + ' — Western Empire to 476' },
+    { id: 'sasanian', name: 'Sasanian Empire', from: 224, to: 651, source: W('Sasanian Empire') },
+    { id: 'byzantine', name: 'Byzantine Empire', from: 330, to: 1453, source: W('Byzantine Empire') },
+    { id: 'rashidun', name: 'Rashidun Caliphate', from: 632, to: 661, source: W('Rashidun Caliphate') },
+    { id: 'umayyad', name: 'Umayyad Caliphate', from: 661, to: 750, source: W('Umayyad Caliphate') },
+    { id: 'abbasid', name: 'Abbasid Caliphate', from: 750, to: 1258, source: W('Abbasid Caliphate') },
+    { id: 'holy-roman', name: 'Holy Roman Empire', from: 800, to: 1806, source: W('Holy Roman Empire') + ' — from 800 (Charlemagne) or 962' },
+    { id: 'mongol', name: 'Mongol Empire', from: 1206, to: 1368, source: W('Mongol Empire') },
+    { id: 'ottoman', name: 'Ottoman Empire', from: 1299, to: 1922, approxFrom: true, source: W('Ottoman Empire') },
+  ] },
+  israel: { name: 'Israel and Judah', eras: [
+    { id: 'united-monarchy', name: 'United monarchy', from: bc(1047), to: bc(930), approxFrom: true, approxTo: true, source: W('Kingdom of Israel (united monarchy)') + ' — traditional dating' },
+    { id: 'israel-samaria', name: 'Kingdom of Israel (Samaria)', from: bc(930), to: bc(720), approxFrom: true, approxTo: true, source: W('Kingdom of Israel (Samaria)') },
+    { id: 'judah', name: 'Kingdom of Judah', from: bc(930), to: bc(587), approxFrom: true, approxTo: true, source: W('Kingdom of Judah') },
+    { id: 'exile', name: 'Babylonian exile', from: bc(597), to: bc(538), source: W('Babylonian captivity') + ' — first deportation 597 BCE; Edict of Cyrus 538 BCE' },
+    { id: 'yehud', name: 'Persian period (Yehud)', from: bc(539), to: bc(332), approxFrom: true, approxTo: true, source: W('Yehud (Persian province)') },
+    { id: 'hellenistic', name: 'Hellenistic period', from: bc(332), to: bc(63), source: W('Hellenistic Palestine') + ' — Ptolemaic, then Seleucid rule' },
+    { id: 'hasmonean', name: 'Hasmonean kingdom', from: bc(141), to: bc(37), approxFrom: true, source: W('Hasmonean dynasty') },
+    { id: 'herodian', name: 'Herodian kingdom', from: bc(37), to: bc(4), source: W('Herodian kingdom') },
+    { id: 'roman-judaea', name: 'Roman Judaea', from: 6, to: 135, source: W('Judaea (Roman province)') + ' — to the Bar Kokhba revolt' },
+    { id: 'state-of-israel', name: 'State of Israel', from: 1948, to: null, source: W('Israel') + ' — established 14 May 1948' },
+  ] },
+  rome: { name: 'Rome, Byzantium and the medieval West', eras: [
+    { id: 'roman-republic', name: 'Roman Republic', from: bc(509), to: bc(27), approxFrom: true, source: W('Roman Republic') },
+    { id: 'roman-empire', name: 'Roman Empire', from: bc(27), to: 476, source: W('Roman Empire') + ' — Western Empire to 476' },
+    { id: 'byzantine', name: 'Byzantine Empire', from: 330, to: 1453, source: W('Byzantine Empire') },
+    { id: 'carolingian', name: 'Carolingian Empire', from: 800, to: 888, source: W('Carolingian Empire') },
+    { id: 'holy-roman', name: 'Holy Roman Empire', from: 800, to: 1806, source: W('Holy Roman Empire') + ' — from 800 (Charlemagne) or 962' },
+    { id: 'ottoman', name: 'Ottoman Empire', from: 1299, to: 1922, approxFrom: true, source: W('Ottoman Empire') },
+  ] },
+  modern: { name: 'The modern world', eras: [
+    { id: 'discovery', name: 'Age of Discovery', from: 1418, to: 1620, approxFrom: true, approxTo: true, source: W('Age of Discovery') },
+    { id: 'enlightenment', name: 'Age of Enlightenment', from: 1687, to: 1789, source: W('Age of Enlightenment') },
+    { id: 'industrial', name: 'Industrial Revolution', from: 1760, to: 1840, approxFrom: true, approxTo: true, source: W('Industrial Revolution') },
+    { id: 'usa', name: 'United States', from: 1776, to: null, source: W('United States') + ' — independence 1776' },
+    { id: 'french-revolution', name: 'French Revolution', from: 1789, to: 1799, source: W('French Revolution') },
+    { id: 'ww1', name: 'World War I', from: 1914, to: 1918, source: W('World War I') },
+    { id: 'ww2', name: 'World War II', from: 1939, to: 1945, source: W('World War II') },
+    { id: 'cold-war', name: 'Cold War', from: 1947, to: 1991, source: W('Cold War') },
+  ] },
+  china: { name: 'Chinese dynasties', eras: [
+    { id: 'xia', name: 'Xia (traditional)', from: bc(2070), to: bc(1600), approxFrom: true, approxTo: true, source: W('Dynasties of China') + ' — traditional dates; historicity debated' },
+    { id: 'shang', name: 'Shang', from: bc(1600), to: bc(1046), approxFrom: true, approxTo: true, source: W('Dynasties of China') },
+    { id: 'western-zhou', name: 'Western Zhou', from: bc(1046), to: bc(771), approxFrom: true, approxTo: true, source: W('Dynasties of China') },
+    { id: 'eastern-zhou', name: 'Eastern Zhou', from: bc(771), to: bc(256), approxFrom: true, approxTo: true, source: W('Dynasties of China') + ' — Spring and Autumn, Warring States' },
+    { id: 'qin', name: 'Qin', from: bc(221), to: bc(207), source: W('Dynasties of China') },
+    { id: 'western-han', name: 'Western Han', from: bc(202), to: 9, source: W('Dynasties of China') },
+    { id: 'xin', name: 'Xin', from: 9, to: 23, source: W('Dynasties of China') },
+    { id: 'eastern-han', name: 'Eastern Han', from: 25, to: 220, source: W('Dynasties of China') },
+    { id: 'three-kingdoms', name: 'Three Kingdoms', from: 220, to: 280, source: W('Dynasties of China') },
+    { id: 'jin', name: 'Jin', from: 266, to: 420, source: W('Dynasties of China') },
+    { id: 'northern-southern', name: 'Northern and Southern dynasties', from: 420, to: 589, source: W('Dynasties of China') },
+    { id: 'sui', name: 'Sui', from: 581, to: 618, source: W('Dynasties of China') },
+    { id: 'tang', name: 'Tang', from: 618, to: 907, source: W('Dynasties of China') },
+    { id: 'five-dynasties', name: 'Five Dynasties and Ten Kingdoms', from: 907, to: 979, source: W('Dynasties of China') },
+    { id: 'liao', name: 'Liao', from: 916, to: 1125, source: W('Dynasties of China') },
+    { id: 'northern-song', name: 'Northern Song', from: 960, to: 1127, source: W('Dynasties of China') },
+    { id: 'jurchen-jin', name: 'Jin (Jurchen)', from: 1115, to: 1234, source: W('Dynasties of China') },
+    { id: 'southern-song', name: 'Southern Song', from: 1127, to: 1279, source: W('Dynasties of China') },
+    { id: 'yuan', name: 'Yuan', from: 1271, to: 1368, source: W('Dynasties of China') },
+    { id: 'ming', name: 'Ming', from: 1368, to: 1644, source: W('Dynasties of China') },
+    { id: 'qing', name: 'Qing', from: 1644, to: 1912, source: W('Dynasties of China') },
+    { id: 'roc', name: 'Republic of China', from: 1912, to: 1949, source: W('Dynasties of China') + ' — on the mainland' },
+    { id: 'prc', name: 'People\'s Republic of China', from: 1949, to: null, source: W('Dynasties of China') },
+  ] },
+});
+
+/** Which era sets each band shows. */
+export const BAND_ERAS = Object.freeze({ sabbath: ['world'], p1844: ['world'], hebrew: ['israel'], julian: ['rome'], gregorian: ['modern'], civil: ['rome', 'modern'], chinese: ['china'] });
+
+const FAR_FUTURE = 10n ** 15n;   // "to the present": open-ended, clipped by the viewport
+const resolved = new Map();
+
+/** The resolved eras of a band, each with start/end JDN, a label and a colour. */
+export function erasFor(band) {
+  if (resolved.has(band)) return resolved.get(band);
+  const seen = new Set(), out = [];
+  for (const setId of BAND_ERAS[band] || []) {
+    for (const e of ERA_SETS[setId].eras) {
+      if (seen.has(e.id)) continue;
+      seen.add(e.id);
+      const start = yearBand(e.from).start, end = e.to === null ? FAR_FUTURE : yearBand(e.to).end;
+      const years = `${e.approxFrom ? 'c. ' : ''}${yearCE(e.from)} – ${e.to === null ? 'present' : (e.approxTo ? 'c. ' : '') + yearCE(e.to)}`;
+      out.push(Object.freeze({ ...e, start, end, years, set: setId, color: ERA_COLORS[out.length % ERA_COLORS.length] }));
+    }
+  }
+  out.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const f = Object.freeze(out);
+  resolved.set(band, f);
+  return f;
+}
+
+/** Eras of a band overlapping [start, end]. */
+export function erasBetween(band, start, end) {
+  const s = toBigInt(start), e = toBigInt(end);
+  return erasFor(band).filter(x => x.end >= s && x.start <= e);
+}
+
+/** Eras of a band containing a day. */
+export function erasOn(band, jdn) { return erasBetween(band, jdn, jdn); }
+
+/**
+ * Greedy lane assignment for overlapping spans (sorted by start). Items beyond maxLanes are
+ * returned in `hidden`. Each placed item gets `lane`.
+ */
+export function layoutLanes(items, maxLanes = 3) {
+  const laneEnds = [], placed = [], hidden = [];
+  for (const it of items) {
+    let lane = laneEnds.findIndex(endJ => endJ < it.start);
+    if (lane === -1) { if (laneEnds.length >= maxLanes) { hidden.push(it); continue; } lane = laneEnds.length; laneEnds.push(it.end); }
+    else laneEnds[lane] = it.end;
+    placed.push({ ...it, lane });
+  }
+  return { placed, hidden, lanes: laneEnds.length };
+}
