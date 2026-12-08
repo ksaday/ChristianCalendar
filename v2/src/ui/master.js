@@ -174,7 +174,8 @@ function laneBox(id, j, r, percent) {
       bar.href = `timeline.html?band=${id}#j=${x.start > s ? x.start : j}&z=century`;
       bar.style.left = pct(x.start) + '%'; bar.style.right = (100 - pct(x.end + 1n)) + '%';
       bar.style.top = (x.lane * 20) + 'px'; bar.style.background = x.color;
-      bar.title = `${x.name} — ${x.years}. Source: ${x.source}`;
+      bar.title = `${x.name}${x.en !== x.name ? ` (${x.en})` : ''} — ${x.years}. Source: ${x.source}`;
+      if (x.zh) bar.lang = 'zh-Hant';
       box.append(bar);
     }
     rows = L.lanes;

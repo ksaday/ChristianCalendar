@@ -72,19 +72,22 @@ function laneLayout(rowId, vp) {
   return out;
 }
 
+/** Approximate label width in px at the lane font: CJK characters are about twice as wide. */
+const textWidth = t => [...t].reduce((w, c) => w + (c.codePointAt(0) >= 0x2E80 ? 11.2 : 5.6), 0);
+
 /** Draw the lanes of a row: coloured era bars, then people bars and events (Hebrew row). */
 function drawLanes(g, lay, vp, top, width, dayLabel) {
   if (!lay.extra) return;
   const clipX = (j) => Math.min(Math.max(vp.x(j), 0), width);
   for (const e of lay.eras) {
     const x0 = clipX(e.start), x1 = clipX(e.end + 1n), y = top + 2 + e.lane * ERA_LANE;
-    const bar = el('g', { class: 'era', role: 'listitem', 'data-jdn': (e.start > vp.start ? e.start : vp.start).toString(), tabindex: 0, 'aria-label': `${e.name}, ${e.years}` });
+    const bar = el('g', { class: 'era', role: 'listitem', 'data-jdn': (e.start > vp.start ? e.start : vp.start).toString(), tabindex: 0, 'aria-label': `${e.name}${e.en !== e.name ? ` (${e.en})` : ''}, ${e.years}` });
     bar.appendChild(el('rect', { class: 'era-bar', x: x0, y, width: Math.max(x1 - x0, 2), height: ERA_LANE - 2, rx: 3, fill: e.color }));
     const lx = Math.max(x0, LABEL_W) + 4, text = `${e.name} · ${e.years}`;
     const room = x1 - lx - 4;
-    const shown = room > text.length * 5.6 ? text : room > e.name.length * 5.6 ? e.name : room > 24 ? clip(e.name, Math.floor(room / 5.6)) : '';
-    if (shown) bar.appendChild(el('text', { class: 'era-label', x: lx, y: y + 9 }, shown));
-    bar.appendChild(el('title', {}, `${e.name} — ${e.years}\nSource: ${e.source}`));
+    const shown = room > textWidth(text) ? text : room > textWidth(e.name) ? e.name : room > 24 && !e.zh ? clip(e.name, Math.floor(room / 5.6)) : '';
+    if (shown) bar.appendChild(el('text', { class: 'era-label', x: lx, y: y + 9, ...(e.zh ? { lang: 'zh-Hant' } : {}) }, shown));
+    bar.appendChild(el('title', {}, `${e.name}${e.en !== e.name ? ` (${e.en})` : ''} — ${e.years}\nSource: ${e.source}`));
     g.appendChild(bar);
   }
   const pTop = top + 2 + lay.eraLanes * ERA_LANE;

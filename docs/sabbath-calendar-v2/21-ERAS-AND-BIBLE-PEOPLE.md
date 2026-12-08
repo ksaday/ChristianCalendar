@@ -51,3 +51,15 @@ old … two years after the flood"), not Noah's 500th year (Gen 5:32), which had
 | T-MD-09 | Hebrew row shows Moses and the Exodus; the detail panel lists people and eras | pass |
 | Node | 115 tests | pass |
 | Browser | ui-smoke 20/20, master/detail 9/9, axe 0 violations on four pages | pass |
+
+## 4. Revision 0.9.1 (2026-12-08, owner's request)
+
+- **Chinese names.** The Chinese band shows each dynasty in traditional Chinese characters
+  (夏, 商, 西周 … 清, 中華民國, 中華人民共和國), the same script as the band's 閏 leap-month mark.
+  The English name stays in the tooltip, in the screen-reader label and, in small type, in the
+  detail page's table. Dates and sources are unchanged.
+- **Leaner tables.** The detail pages' era tables no longer have a Source column. One line under
+  each table names the source (Wikipedia, retrieved 2026-12-05), and each era bar's tooltip still
+  names its article. Every source stays in `src/markers/eras.js`, and T-ERA-01 still requires one.
+- T-MD-08 now looks for 西周 rather than "Western Zhou". Node 115/115, ui-smoke 20/20,
+  master/detail 9/9, axe 0 violations on four pages.

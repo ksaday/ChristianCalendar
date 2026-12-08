@@ -72,7 +72,7 @@ if (BAND) {
 function ensureCanon() {
   if (state.canon.status !== 'idle' || !(state.rows.eclipses || state.rows.recorded)) return;
   state.canon.status = 'loading';
-  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.9.0`, import.meta.url);
+  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.9.1`, import.meta.url);
   Promise.all(['solar', 'lunar'].map(k => fetch(url(k)).then(r => { if (!r.ok) throw new Error(`${k}.json: HTTP ${r.status}`); return r.json(); }).then(parseCanon)))
     .then(([solar, lunar]) => {
       state.canon = { status: 'ready', solar, lunar, error: null };
