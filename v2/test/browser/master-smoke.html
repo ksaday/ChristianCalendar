@@ -80,8 +80,8 @@
     await waitFor(() => $('plot') && $('plot').querySelector('.lanes'));
     const eraNames = [...d().querySelectorAll('#plot .era-bar')].map(a => a.textContent);
     const people = [...d().querySelectorAll('#plot .person-bar')].map(a => a.textContent);
-    record('T-MD-08', 'overview 1000 BC: era bars (United monarchy, Western Zhou, Neo-Assyrian…) and people (David) shown',
-      eraNames.some(n => n.startsWith('United monarchy')) && eraNames.some(n => n.startsWith('Western Zhou')) && eraNames.some(n => n.startsWith('Neo-Assyrian')) && people.some(n => n.startsWith('David')), `${eraNames.length} eras, ${people.length} people`);
+    record('T-MD-08', 'overview 1000 BC: era bars (United monarchy, 西周 Western Zhou, Neo-Assyrian…) and people (David) shown',
+      eraNames.some(n => n.startsWith('United monarchy')) && eraNames.some(n => n.startsWith('西周')) && eraNames.some(n => n.startsWith('Neo-Assyrian')) && people.some(n => n.startsWith('David')), `${eraNames.length} eras, ${people.length} people`);
     // T-MD-09: Hebrew detail at century zoom around the Exodus: eras, people bars and Bible events on the Hebrew row; people table
     await load(`../../timeline.html?band=hebrew&t=${Date.now()}#j=1263000&z=century`);
     await waitFor(() => d().querySelector('#rows .row-hebrew .person') && d().querySelector('#bandPanel table.eras'));

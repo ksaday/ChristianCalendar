@@ -19,7 +19,7 @@ const W = (title) => `Wikipedia, "${title}" (retrieved 2026-12-05)`;
 export const ERA_COLORS = Object.freeze(['#8E2B3A', '#1F5A86', '#6B4B9A', '#2F6B3A', '#A0461E', '#1C6E6E', '#7A3E7A', '#5B5F14', '#B03060', '#3B4FA8', '#8A5A00', '#2E6E8E']);
 
 /**
- * id, name, from/to (astronomical years; to = null: to the present), approxFrom/approxTo, source.
+ * id, name, zh (Chinese dynasties: the name in traditional characters, shown in place of name), from/to (astronomical years; to = null: to the present), approxFrom/approxTo, source.
  * Sets are chosen per band in BAND_ERAS.
  */
 export const ERA_SETS = Object.freeze({
@@ -78,29 +78,29 @@ export const ERA_SETS = Object.freeze({
     { id: 'cold-war', name: 'Cold War', from: 1947, to: 1991, source: W('Cold War') },
   ] },
   china: { name: 'Chinese dynasties', eras: [
-    { id: 'xia', name: 'Xia (traditional)', from: bc(2070), to: bc(1600), approxFrom: true, approxTo: true, source: W('Dynasties of China') + ' — traditional dates; historicity debated' },
-    { id: 'shang', name: 'Shang', from: bc(1600), to: bc(1046), approxFrom: true, approxTo: true, source: W('Dynasties of China') },
-    { id: 'western-zhou', name: 'Western Zhou', from: bc(1046), to: bc(771), approxFrom: true, approxTo: true, source: W('Dynasties of China') },
-    { id: 'eastern-zhou', name: 'Eastern Zhou', from: bc(771), to: bc(256), approxFrom: true, approxTo: true, source: W('Dynasties of China') + ' — Spring and Autumn, Warring States' },
-    { id: 'qin', name: 'Qin', from: bc(221), to: bc(207), source: W('Dynasties of China') },
-    { id: 'western-han', name: 'Western Han', from: bc(202), to: 9, source: W('Dynasties of China') },
-    { id: 'xin', name: 'Xin', from: 9, to: 23, source: W('Dynasties of China') },
-    { id: 'eastern-han', name: 'Eastern Han', from: 25, to: 220, source: W('Dynasties of China') },
-    { id: 'three-kingdoms', name: 'Three Kingdoms', from: 220, to: 280, source: W('Dynasties of China') },
-    { id: 'jin', name: 'Jin', from: 266, to: 420, source: W('Dynasties of China') },
-    { id: 'northern-southern', name: 'Northern and Southern dynasties', from: 420, to: 589, source: W('Dynasties of China') },
-    { id: 'sui', name: 'Sui', from: 581, to: 618, source: W('Dynasties of China') },
-    { id: 'tang', name: 'Tang', from: 618, to: 907, source: W('Dynasties of China') },
-    { id: 'five-dynasties', name: 'Five Dynasties and Ten Kingdoms', from: 907, to: 979, source: W('Dynasties of China') },
-    { id: 'liao', name: 'Liao', from: 916, to: 1125, source: W('Dynasties of China') },
-    { id: 'northern-song', name: 'Northern Song', from: 960, to: 1127, source: W('Dynasties of China') },
-    { id: 'jurchen-jin', name: 'Jin (Jurchen)', from: 1115, to: 1234, source: W('Dynasties of China') },
-    { id: 'southern-song', name: 'Southern Song', from: 1127, to: 1279, source: W('Dynasties of China') },
-    { id: 'yuan', name: 'Yuan', from: 1271, to: 1368, source: W('Dynasties of China') },
-    { id: 'ming', name: 'Ming', from: 1368, to: 1644, source: W('Dynasties of China') },
-    { id: 'qing', name: 'Qing', from: 1644, to: 1912, source: W('Dynasties of China') },
-    { id: 'roc', name: 'Republic of China', from: 1912, to: 1949, source: W('Dynasties of China') + ' — on the mainland' },
-    { id: 'prc', name: 'People\'s Republic of China', from: 1949, to: null, source: W('Dynasties of China') },
+    { id: 'xia', zh: '夏', name: 'Xia (traditional)', from: bc(2070), to: bc(1600), approxFrom: true, approxTo: true, source: W('Dynasties of China') + ' — traditional dates; historicity debated' },
+    { id: 'shang', zh: '商', name: 'Shang', from: bc(1600), to: bc(1046), approxFrom: true, approxTo: true, source: W('Dynasties of China') },
+    { id: 'western-zhou', zh: '西周', name: 'Western Zhou', from: bc(1046), to: bc(771), approxFrom: true, approxTo: true, source: W('Dynasties of China') },
+    { id: 'eastern-zhou', zh: '東周', name: 'Eastern Zhou', from: bc(771), to: bc(256), approxFrom: true, approxTo: true, source: W('Dynasties of China') + ' — Spring and Autumn, Warring States' },
+    { id: 'qin', zh: '秦', name: 'Qin', from: bc(221), to: bc(207), source: W('Dynasties of China') },
+    { id: 'western-han', zh: '西漢', name: 'Western Han', from: bc(202), to: 9, source: W('Dynasties of China') },
+    { id: 'xin', zh: '新', name: 'Xin', from: 9, to: 23, source: W('Dynasties of China') },
+    { id: 'eastern-han', zh: '東漢', name: 'Eastern Han', from: 25, to: 220, source: W('Dynasties of China') },
+    { id: 'three-kingdoms', zh: '三國', name: 'Three Kingdoms', from: 220, to: 280, source: W('Dynasties of China') },
+    { id: 'jin', zh: '晉', name: 'Jin', from: 266, to: 420, source: W('Dynasties of China') },
+    { id: 'northern-southern', zh: '南北朝', name: 'Northern and Southern dynasties', from: 420, to: 589, source: W('Dynasties of China') },
+    { id: 'sui', zh: '隋', name: 'Sui', from: 581, to: 618, source: W('Dynasties of China') },
+    { id: 'tang', zh: '唐', name: 'Tang', from: 618, to: 907, source: W('Dynasties of China') },
+    { id: 'five-dynasties', zh: '五代十國', name: 'Five Dynasties and Ten Kingdoms', from: 907, to: 979, source: W('Dynasties of China') },
+    { id: 'liao', zh: '遼', name: 'Liao', from: 916, to: 1125, source: W('Dynasties of China') },
+    { id: 'northern-song', zh: '北宋', name: 'Northern Song', from: 960, to: 1127, source: W('Dynasties of China') },
+    { id: 'jurchen-jin', zh: '金', name: 'Jin (Jurchen)', from: 1115, to: 1234, source: W('Dynasties of China') },
+    { id: 'southern-song', zh: '南宋', name: 'Southern Song', from: 1127, to: 1279, source: W('Dynasties of China') },
+    { id: 'yuan', zh: '元', name: 'Yuan', from: 1271, to: 1368, source: W('Dynasties of China') },
+    { id: 'ming', zh: '明', name: 'Ming', from: 1368, to: 1644, source: W('Dynasties of China') },
+    { id: 'qing', zh: '清', name: 'Qing', from: 1644, to: 1912, source: W('Dynasties of China') },
+    { id: 'roc', zh: '中華民國', name: 'Republic of China', from: 1912, to: 1949, source: W('Dynasties of China') + ' — on the mainland' },
+    { id: 'prc', zh: '中華人民共和國', name: 'People\'s Republic of China', from: 1949, to: null, source: W('Dynasties of China') },
   ] },
 });
 
@@ -120,7 +120,7 @@ export function erasFor(band) {
       seen.add(e.id);
       const start = yearBand(e.from).start, end = e.to === null ? FAR_FUTURE : yearBand(e.to).end;
       const years = `${e.approxFrom ? 'c. ' : ''}${yearCE(e.from)} – ${e.to === null ? 'present' : (e.approxTo ? 'c. ' : '') + yearCE(e.to)}`;
-      out.push(Object.freeze({ ...e, start, end, years, set: setId, color: ERA_COLORS[out.length % ERA_COLORS.length] }));
+      out.push(Object.freeze({ ...e, name: e.zh ?? e.name, en: e.name, start, end, years, set: setId, color: ERA_COLORS[out.length % ERA_COLORS.length] }));
     }
   }
   out.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));

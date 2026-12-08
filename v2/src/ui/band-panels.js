@@ -192,7 +192,8 @@ function erasTable(bandId, s) {
   if (!eras.length) return '';
   const sets = (BAND_ERAS[bandId] || []).map(x => ERA_SETS[x].name).join(' · ');
   return `<h2>Eras on this band <span class="sub">· ${esc(sets)}</span></h2>
-    <div class="table-wrap"><table class="list eras"><thead><tr><th>Nation or era</th><th>Years</th><th>Source</th></tr></thead><tbody>${eras.map(e => `<tr${e.start <= s.cursorJdn && s.cursorJdn <= e.end ? ' class="cur"' : ''}><td><span class="era-swatch" style="background:${e.color}"></span>${jump(e.start, e.name, 'linkbtn')}</td><td>${esc(e.years)}</td><td class="sub">${esc(e.source)}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="table-wrap"><table class="list eras"><thead><tr><th>Nation or era</th><th>Years</th></tr></thead><tbody>${eras.map(e => `<tr${e.start <= s.cursorJdn && s.cursorJdn <= e.end ? ' class="cur"' : ''}><td><span class="era-swatch" style="background:${e.color}"></span>${e.zh ? `<span lang="zh-Hant">${jump(e.start, e.name, 'linkbtn')}</span> <span class="sub">${esc(e.en)}</span>` : jump(e.start, e.name, 'linkbtn')}</td><td>${esc(e.years)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="sub">Era dates from Wikipedia (retrieved 2026-12-05). Hover over an era bar to see its article.</p>`;
 }
 
 /** People of the Bible on the Hebrew band. */
