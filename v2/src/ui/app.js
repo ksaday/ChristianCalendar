@@ -45,7 +45,7 @@ const state = {
 
 /* Band mode (doc 20): timeline.html?band=<id> is the exploded detail page of one band from the overview. */
 const BAND = getBand(new URLSearchParams(location.search).get('band') || '');
-const BAND_ROWS = { sabbath: [], hebrew: ['hebrew'], julian: ['julian'], gregorian: ['gregorian'], chinese: ['chinese'], civil: ['civil'], p1844: ['p1844'], events: ['events'], eclipses: ['eclipses', 'recorded'], islamic: ['islamic'], egyptian: ['egyptian', 'coptic'], coptic: ['coptic', 'egyptian'], indian: ['indian'], maya: ['maya'] };
+const BAND_ROWS = { sabbath: [], hebrew: ['hebrew'], julian: ['julian'], gregorian: ['gregorian'], chinese: ['chinese'], civil: ['civil'], p1844: ['p1844'], events: ['events'], eclipses: ['eclipses', 'recorded'], islamic: ['islamic'], persian: ['persian'], babylonian: ['babylonian'], egyptian: ['egyptian', 'coptic'], coptic: ['coptic', 'egyptian'], indian: ['indian'], maya: ['maya'] };
 
 const fromHash = parse(location.hash);
 if (fromHash) { state.cursorJdn = fromHash.cursorJdn; state.level = fromHash.level; }
@@ -73,7 +73,7 @@ if (BAND) {
 function ensureCanon() {
   if (state.canon.status !== 'idle' || !(state.rows.eclipses || state.rows.recorded)) return;
   state.canon.status = 'loading';
-  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.10.0`, import.meta.url);
+  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.11.0`, import.meta.url);
   Promise.all(['solar', 'lunar'].map(k => fetch(url(k)).then(r => { if (!r.ok) throw new Error(`${k}.json: HTTP ${r.status}`); return r.json(); }).then(parseCanon)))
     .then(([solar, lunar]) => {
       state.canon = { status: 'ready', solar, lunar, error: null };

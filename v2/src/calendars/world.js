@@ -16,6 +16,10 @@ import { Certainty } from './adapter.js';
 import { jdnFromJulian } from './julian.js';
 import { jdnFromGregorian, gregorianFromJdn, isLeapYear as gregorianLeap } from './gregorian.js';
 import { makeWorldAdapter } from './world-common.js';
+import { persian } from './persian.js';
+import { babylonian } from './babylonian.js';
+
+export { persian, babylonian };
 
 const YMD = (yearLabel, months, days) => [
   { key: 'year', label: yearLabel, min: 1 },
@@ -176,4 +180,4 @@ export const maya = makeWorldAdapter({
 });
 
 /** The world calendars, in display order (doc 22). */
-export const worldAdapters = Object.freeze([islamic, egyptian, coptic, indian, maya]);
+export const worldAdapters = Object.freeze([islamic, persian, babylonian, egyptian, coptic, indian, maya]);

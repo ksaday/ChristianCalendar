@@ -32,7 +32,7 @@ Month names for the Islamic, Coptic and Indian calendars are Unicode CLDR's (as 
 them); the Egyptian names are the Greek forms (Thoth … Mesore); the Maya names follow the
 modern orthography. Before each epoch a calendar has no date (UNSUPPORTED).
 
-**Not added.** *Babylonian*: months began with the observed crescent and had no fixed
+**Not added at first** (both added later, doc 23). *Babylonian*: months began with the observed crescent and had no fixed
 length (Wikipedia "Babylonian calendar": "Until the 5th century BCE, the calendar was fully
 observational"), so day-by-day dates need reconstructed tables; Babylon appears as eras and
 through the Era of Nabonassar. *Persian (Solar Hijri)* and India's *traditional lunisolar
