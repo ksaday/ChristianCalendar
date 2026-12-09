@@ -16,6 +16,7 @@ import { fmtInt } from './format.js';
 import { civilAdapter, REGIONS, RECONSTRUCTIONS, DEFAULT_REGION, DEFAULT_RECONSTRUCTION, romanLabels } from '../calendars/civil.js';
 import { RECKONINGS, DEFAULT_RECKONING, getReckoning, since1844, milestonesBetween, OCT_22_1844 } from '../markers/prophecy-1844.js';
 import { renderBandPanel, getBand } from './band-panels.js';
+import { worldAdapters } from '../calendars/world.js';
 import { DEFAULT_SYSTEM, SYSTEMS, getSystem, eventsAround, resolveDating, parseCanon, eclipsesOn, describeEclipse, recordedWithCanon, RECORDED, CANON_CREDIT } from '../markers/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -44,7 +45,7 @@ const state = {
 
 /* Band mode (doc 20): timeline.html?band=<id> is the exploded detail page of one band from the overview. */
 const BAND = getBand(new URLSearchParams(location.search).get('band') || '');
-const BAND_ROWS = { sabbath: [], hebrew: ['hebrew'], julian: ['julian'], gregorian: ['gregorian'], chinese: ['chinese'], civil: ['civil'], p1844: ['p1844'], events: ['events'], eclipses: ['eclipses', 'recorded'] };
+const BAND_ROWS = { sabbath: [], hebrew: ['hebrew'], julian: ['julian'], gregorian: ['gregorian'], chinese: ['chinese'], civil: ['civil'], p1844: ['p1844'], events: ['events'], eclipses: ['eclipses', 'recorded'], islamic: ['islamic'], egyptian: ['egyptian', 'coptic'], coptic: ['coptic', 'egyptian'], indian: ['indian'], maya: ['maya'] };
 
 const fromHash = parse(location.hash);
 if (fromHash) { state.cursorJdn = fromHash.cursorJdn; state.level = fromHash.level; }
@@ -72,7 +73,7 @@ if (BAND) {
 function ensureCanon() {
   if (state.canon.status !== 'idle' || !(state.rows.eclipses || state.rows.recorded)) return;
   state.canon.status = 'loading';
-  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.9.1`, import.meta.url);
+  const url = (k) => new URL(`../../data/eclipses/${k}.json?v=0.10.0`, import.meta.url);
   Promise.all(['solar', 'lunar'].map(k => fetch(url(k)).then(r => { if (!r.ok) throw new Error(`${k}.json: HTTP ${r.status}`); return r.json(); }).then(parseCanon)))
     .then(([solar, lunar]) => {
       state.canon = { status: 'ready', solar, lunar, error: null };
@@ -109,7 +110,7 @@ function render() {
   raf = 0;
   const t0 = performance.now();
   ensureCanon();
-  state.describe = describeCursor(state.cursorJdn, { era: state.era, extraAdapters: [state.civil] });
+  state.describe = describeCursor(state.cursorJdn, { era: state.era, extraAdapters: [state.civil, ...worldAdapters.filter(a => state.rows[a.id])] });
   const width = Math.max(320, timelineEl.clientWidth || 1000);
   const vp = viewport(state.cursorJdn, state.level, width);
   renderRows(svg, state, vp);
@@ -125,7 +126,7 @@ function render() {
   else if (location.hash === hash) lastHash = hash;
   svg.dataset.renderMs = (performance.now() - t0).toFixed(1);   // read by the smoke harness (T-UI-03)
   document.title = `${state.describe.day.isSabbath ? 'Sabbath #' + fmtInt(state.describe.day.sabbathIndex) : 'Cycle #' + fmtInt(state.describe.day.cycle)} — ${BAND ? BAND.name + ' · ' : ''}The Sabbath Calendar`;
-  const back = $('overviewLink'); if (back) back.href = `index.html${hash}`;
+  const back = $('overviewLink'); if (back) back.href = `${BAND && BAND.world || ['julian', 'chinese', 'civil'].includes(BAND && BAND.id) ? 'world.html' : 'index.html'}${hash}`;
 }
 /** The counter strip under the toolbar: days and Sabbaths from 22 October 1844 to today (this device's date). */
 function renderSince1844() {

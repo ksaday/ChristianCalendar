@@ -10,11 +10,11 @@ import { birthYears } from '../src/markers/genesis.js';
 const civilYear = (j) => (j < 2299161n ? julianFromJdn(j).year : gregorianFromJdn(j).year);
 
 test('T-ERA-01 every calendar band has eras; every era has a source, a valid span and a colour', () => {
-  assert.deepEqual(Object.keys(BAND_ERAS).sort(), ['chinese', 'civil', 'gregorian', 'hebrew', 'julian', 'p1844', 'sabbath']);
+  assert.deepEqual(Object.keys(BAND_ERAS).sort(), ['chinese', 'civil', 'coptic', 'egyptian', 'gregorian', 'hebrew', 'indian', 'islamic', 'julian', 'maya', 'p1844', 'sabbath']);
   for (const [setId, set] of Object.entries(ERA_SETS)) {
     assert.ok(set.name && set.eras.length >= 5, setId);
     for (const e of set.eras) {
-      assert.ok(e.id && e.name && /Wikipedia, ".+" \(retrieved 2026-12-05\)/.test(e.source), `${setId}/${e.id}`);
+      assert.ok(e.id && e.name && /Wikipedia, ".+" \(retrieved 2026-12-0[59]\)/.test(e.source), `${setId}/${e.id}`);
       assert.ok(e.to === null || e.to >= e.from, `${e.id}: ${e.from}–${e.to}`);
     }
   }

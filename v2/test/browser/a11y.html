@@ -19,7 +19,7 @@
 <iframe id="app" title="application under test"></iframe>
 <script>
   // ?target=guide.html audits the user guide instead of the timeline
-  const ALLOWED = { 'guide.html': '../../guide.html?v=0.9.1', 'timeline.html': '../../timeline.html?v=0.9.1#j=2461317&z=week', 'hebrew': '../../timeline.html?band=hebrew&v=0.8.0#j=2461301&z=month', '': '../../index.html?v=0.9.1#j=2461317&z=week' };
+  const ALLOWED = { 'guide.html': '../../guide.html?v=0.10.0', 'world.html': '../../world.html?v=0.10.0#j=2461317&z=century', 'timeline.html': '../../timeline.html?v=0.10.0#j=2461317&z=week', 'hebrew': '../../timeline.html?band=hebrew&v=0.8.0#j=2461301&z=month', '': '../../index.html?v=0.10.0#j=2461317&z=week' };
   const target = ALLOWED[new URLSearchParams(location.search).get('target') || ''] || ALLOWED[''];
   const frame = document.getElementById('app');
   frame.src = target;
