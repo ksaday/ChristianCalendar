@@ -17,6 +17,7 @@ import { RECKONINGS, since1844, SOURCES_1844, OCT_22_1844 } from '../markers/pro
 import { resolvedEvents, getSystem, GROUPS, civilDayLabel, eclipsesBetween, nextEclipse, previousEclipse, describeEclipse, CANON_CREDIT } from '../markers/index.js';
 import { fmtInt, ordinal } from './format.js';
 import { erasFor, ERA_SETS, BAND_ERAS } from '../markers/eras.js';
+import { worldAdapters } from '../calendars/world.js';
 import { charactersWithDates } from '../markers/characters.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -33,6 +34,11 @@ export const BANDS = Object.freeze([
   { id: 'civil', name: 'Civil date', blurb: 'The date as written at the time in a chosen region: Julian until that region changed to the Gregorian calendar.' },
   { id: 'p1844', name: '1844', blurb: 'The 2300 days of Daniel 8:14 from 457 BC to 22 October 1844, and the days since.' },
   { id: 'events', name: 'Bible events', blurb: '52 events from Adam to AD 70 under four chronologies, each dating with its source.' },
+  { id: 'islamic', name: 'Islamic', world: true, blurb: 'The Hijri calendar of twelve lunar months from 16 July 622, in its tabular (arithmetic) form, with the caliphates and empires of the Islamic world.' },
+  { id: 'egyptian', name: 'Egyptian', world: true, blurb: 'The ancient Egyptian civil year of 365 days, counted in the Era of Nabonassar (747 BC) as Ptolemy\'s astronomy did, with the kingdoms of Egypt.' },
+  { id: 'coptic', name: 'Coptic', world: true, blurb: 'The Coptic (Alexandrian) calendar: Egyptian months with a leap day every fourth year, years of the Martyrs from AD 284.' },
+  { id: 'indian', name: 'Indian', world: true, blurb: 'India\'s national calendar in the Saka era, official since 22 March 1957, with the empires of India.' },
+  { id: 'maya', name: 'Maya', world: true, blurb: 'The Maya Long Count with the 260-day Tzolkʼin and 365-day Haabʼ, by the GMT correlation, with the civilisations of Mesoamerica.' },
   { id: 'eclipses', name: 'Eclipses', blurb: 'Solar and lunar eclipses from NASA\'s Five Millennium Canon, and eclipses recorded in history.' },
 ]);
 export function getBand(id) { return BANDS.find(b => b.id === id) || null; }
@@ -68,7 +74,7 @@ export function monthGrid(adapter, jdn, opts = {}) {
     const sab = isSabbath(j);
     const marks = opts.marks ? opts.marks(j) : [];
     cells += `<td class="${sab ? 'sab' : ''}${j === jdn ? ' cur' : ''}${marks.length ? ' marked' : ''}"><button type="button" class="cell" data-jdn="${j}" aria-label="${esc(adapter.format(d))}${sab ? ', Sabbath #' + fmtInt(sabbathIndexOf(j)) : ''}${marks.map(m => ', ' + m.text).join('')}">`
-      + `<span class="dn">${d.day}</span>${sab ? `<span class="sn">#${fmtInt(sabbathIndexOf(j))}</span>` : `<span class="gd">${esc(shortGreg(j, adapter))}</span>`}`
+      + `<span class="dn">${adapter.id === 'maya' ? d.day - 1 : d.day}</span>${sab ? `<span class="sn">#${fmtInt(sabbathIndexOf(j))}</span>` : `<span class="gd">${esc(shortGreg(j, adapter))}</span>`}`
       + marks.map(m => `<span class="mk ${m.cls}">${esc(m.text)}</span>`).join('') + '</button></td>';
     if (positionInCycle(j) === 7 && j !== b.end) cells += '</tr><tr>';
   }
@@ -204,7 +210,26 @@ function peopleTable(s) {
     <div class="table-wrap"><table class="list"><thead><tr><th>Person</th><th>Hebrew years</th><th>Civil years (Gregorian)</th><th>From the text</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-const PANELS = { sabbath: sabbathPanel, hebrew: hebrewPanel, julian: julianPanel, gregorian: gregorianPanel, chinese: chinesePanel, civil: civilPanel, p1844: p1844Panel, events: eventsPanel, eclipses: eclipsesPanel };
+/** Detail panel of a world calendar (doc 22): the month grid and the months of the cursor's year. */
+function worldPanel(adapter) {
+  return (s) => {
+    const d = adapter.fromJdn(s.cursorJdn);
+    if (isUnsupported(d)) return `<p class="note">${esc(d.reason)}</p>`;
+    const rows = [];
+    for (let m = 1; m <= adapter.monthsInYear(d.year); m++) {
+      const j = adapter.toJdn({ year: d.year, month: m, day: 1 });
+      if (isUnsupported(j)) continue;
+      const md = adapter.fromJdn(j);
+      rows.push(`<tr${m === d.month ? ' class="cur"' : ''}><td>${esc(adapter.monthShort(md))}</td><td>${jump(j, civil(j), 'linkbtn')}</td><td>${DAY_NAMES[dayOfWeek(j)]}</td><td>${adapter.daysInMonth(d.year, m)}</td></tr>`);
+    }
+    return `${monthGrid(adapter, s.cursorJdn, { title: adapter.id === 'maya' ? `Winal ${d.extras.longCount.replace(/\.\d+$/, '.x')}` : adapter.format(d).replace(/^\d+ /, '') })}
+    <p class="note"><span class="cert">${esc(adapter.support(s.cursorJdn).certainty.toLowerCase())}</span> ${esc(adapter.support(s.cursorJdn).reason)}</p>
+    <h2>${adapter.id === 'maya' ? 'Winals of this tun' : 'Months of this year'} <span class="sub">· ${esc(adapter.yearShort(d))}</span></h2>
+    <div class="table-wrap"><table class="list"><thead><tr><th>${adapter.id === 'maya' ? 'Winal' : 'Month'}</th><th>First day</th><th>Weekday</th><th>Days</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  };
+}
+
+const PANELS = { sabbath: sabbathPanel, hebrew: hebrewPanel, julian: julianPanel, gregorian: gregorianPanel, chinese: chinesePanel, civil: civilPanel, p1844: p1844Panel, events: eventsPanel, eclipses: eclipsesPanel, ...Object.fromEntries(worldAdapters.map(a => [a.id, worldPanel(a)])) };
 
 /** Render the detail panel for a band into root. */
 export function renderBandPanel(root, bandId, s) {

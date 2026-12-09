@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<h1>Overview (master) and band detail pages — T-MD-01 … T-MD-09</h1>
+<h1>Overview (master) and band detail pages — T-MD-01 … T-MD-10</h1>
 <p id="status">Running…</p>
 <table id="results"><thead><tr><th>ID</th><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table>
 <iframe id="app" src="../../index.html#j=2461380&z=week" title="application under test"></iframe>
@@ -34,12 +34,12 @@
     await waitFor(() => $('plot') && $('plot').querySelector('.track'));
     // T-MD-01: the overview reproduces the Codex layout values for 5 December 2026
     const ticks = [...d().querySelectorAll('#plot .track')].map(t => t.querySelector('.tick.selected').textContent);
-    record('T-MD-01', 'overview 5 Dec 2026: Sabbath #104,026 · 25 Kislev 5787 · 22 November 2026 CE · 5 December 2026 CE · Month 10 · Day 27 · 2026',
-      $('headline').textContent === 'Sabbath #104,026' && ticks.slice(0, 5).join(' / ') === '#104,026 / 25 Kislev 5787 / 22 November 2026 CE / 5 December 2026 CE / Month 10 · Day 27 · 2026', ticks.join(' / '));
+    record('T-MD-01', 'home 5 Dec 2026: Sabbath #104,026 · 25 Kislev 5787 · 5 December 2026 CE · Day 66,518',
+      $('headline').textContent === 'Sabbath #104,026' && ticks.join(' / ') === '#104,026 / 25 Kislev 5787 / 5 December 2026 CE / Day 66,518', ticks.join(' / '));
     // T-MD-02: seven bands, each name links to its detail page with the same hash
     const links = [...d().querySelectorAll('#plot .track strong a')].map(a => a.getAttribute('href'));
-    record('T-MD-02', 'seven bands; each name links to timeline.html?band=<id>#j=2461380&z=week',
-      links.length === 7 && ['sabbath', 'hebrew', 'julian', 'gregorian', 'chinese', 'civil', 'p1844'].every((b, i) => links[i] === `timeline.html?band=${b}#j=2461380&z=week`), links.join(' '));
+    record('T-MD-02', 'home shows four bands; each name links to timeline.html?band=<id>#j=2461380&z=week; the world page is linked',
+      links.length === 4 && $('pageLink').getAttribute('href') === 'world.html#j=2461380&z=week' && ['sabbath', 'hebrew', 'gregorian', 'p1844'].every((b, i) => links[i] === `timeline.html?band=${b}#j=2461380&z=week`), links.join(' '));
     // T-MD-03: Find by Hebrew date 1 Tishri 5787 → Saturday 12 September 2026, a ritual Sabbath (✦ on the Hebrew tick)
     const mode = $('mode'); mode.value = 'hebrew'; mode.dispatchEvent(new Event('change'));
     await waitFor(() => $('fields').querySelector('[name=year]'));
@@ -51,23 +51,23 @@
       w().location.hash.includes('j=2461296') && heb.classList.contains('rest') && $('list').textContent.includes('Feast of Trumpets'), w().location.hash);
     // T-MD-04: scale and stepping
     const sc = $('scale'); sc.value = 'year'; sc.dispatchEvent(new Event('change'));
-    const g = d().querySelectorAll('#plot .track')[3].querySelectorAll('.tick');
+    const g = d().querySelectorAll('#plot .track')[2].querySelectorAll('.tick');
     record('T-MD-04', 'year scale: Gregorian ticks one year apart', g[1].textContent === '12 September 2025 CE' && g[3].textContent === '12 September 2027 CE', [...g].map(x => x.textContent).join(' | '));
     // T-MD-05: the 1844 band and counter
-    record('T-MD-05', 'counter and 1844 band show days since 22 October 1844', /^\d{2},\d{3} days since Tuesday, 22 October 1844/.test($('counter').textContent) && d().querySelectorAll('#plot .track')[6].querySelector('.tick.selected').textContent.startsWith('Day '), $('counter').textContent.slice(0, 50));
+    record('T-MD-05', 'counter and 1844 band show days since 22 October 1844', /^\d{2},\d{3} days since Tuesday, 22 October 1844/.test($('counter').textContent) && d().querySelectorAll('#plot .track')[3].querySelector('.tick.selected').textContent.startsWith('Day '), $('counter').textContent.slice(0, 50));
     // T-MD-06: every detail page renders its panel and only its rows
-    const expect = { sabbath: ['sabbath'], hebrew: ['hebrew'], julian: ['julian'], gregorian: ['gregorian'], chinese: ['chinese'], civil: ['civil'], p1844: ['p1844'], events: ['events'], eclipses: ['eclipses', 'recorded'] };
+    const expect = { sabbath: ['sabbath'], hebrew: ['hebrew'], julian: ['julian'], gregorian: ['gregorian'], chinese: ['chinese'], civil: ['civil'], p1844: ['p1844'], events: ['events'], eclipses: ['eclipses', 'recorded'], islamic: ['islamic'], egyptian: ['egyptian', 'coptic'], coptic: ['coptic', 'egyptian'], indian: ['indian'], maya: ['maya'] };
     const bad = [];
     for (const [band, rows] of Object.entries(expect)) {
       await load(`../../timeline.html?band=${band}&t=${Date.now()}#j=2461301&z=month`);
       const ok = await waitFor(() => { const p = $('bandPanel'); return p && !p.hidden && p.innerHTML.length > 200 && (band !== 'eclipses' || p.textContent.includes('Lunar eclipse')); }, 15000);
       const ids = [...d().querySelectorAll('#rows g.row')].map(g => g.getAttribute('class').replace('row row-', ''));
       const want = ['sabbath', ...rows.filter(r => r !== 'sabbath'), 'markers'];
-      const order = ['sabbath', 'p1844', 'julian', 'gregorian', 'civil', 'hebrew', 'chinese', 'events', 'eclipses', 'recorded', 'markers'];
+      const order = ['sabbath', 'p1844', 'julian', 'gregorian', 'civil', 'hebrew', 'chinese', 'islamic', 'egyptian', 'coptic', 'indian', 'maya', 'events', 'eclipses', 'recorded', 'markers'];
       want.sort((a, b) => order.indexOf(a) - order.indexOf(b));
       if (!ok || ids.join() !== want.join() || $('bandTitle').textContent === '') bad.push(`${band}: rows ${ids.join(',')} panel ${ok ? 'ok' : 'missing'}`);
     }
-    record('T-MD-06', 'all nine detail pages render their panel with only the Sabbath row, their own row(s) and the markers', bad.length === 0, bad.join(' ; '));
+    record('T-MD-06', 'all fourteen detail pages render their panel with only the Sabbath row, their own row(s) and the markers', bad.length === 0, bad.join(' ; '));
     // T-MD-07: Hebrew detail: Tishri 5787 grid marks the appointed times; table lists 12 appointed times incl. 7 rest days
     await load(`../../timeline.html?band=hebrew&t=${Date.now()}#j=2461301&z=month`);
     await waitFor(() => d().querySelector('table.feasts'));
@@ -80,8 +80,11 @@
     await waitFor(() => $('plot') && $('plot').querySelector('.lanes'));
     const eraNames = [...d().querySelectorAll('#plot .era-bar')].map(a => a.textContent);
     const people = [...d().querySelectorAll('#plot .person-bar')].map(a => a.textContent);
-    record('T-MD-08', 'overview 1000 BC: era bars (United monarchy, 西周 Western Zhou, Neo-Assyrian…) and people (David) shown',
-      eraNames.some(n => n.startsWith('United monarchy')) && eraNames.some(n => n.startsWith('西周')) && eraNames.some(n => n.startsWith('Neo-Assyrian')) && people.some(n => n.startsWith('David')), `${eraNames.length} eras, ${people.length} people`);
+    await load(`../../world.html?t=${Date.now()}#j=1356183&z=century`);
+    await waitFor(() => $('plot') && $('plot').querySelector('.lanes'));
+    const worldEras = [...d().querySelectorAll('#plot .era-bar')].map(a => a.textContent);
+    record('T-MD-08', 'home at 1000 BC: era bars (United monarchy, Neo-Assyrian…) and people (David); world page: 西周 and the Third Intermediate Period',
+      eraNames.some(n => n.startsWith('United monarchy')) && eraNames.some(n => n.startsWith('Neo-Assyrian')) && people.some(n => n.startsWith('David')) && worldEras.some(n => n.startsWith('西周')) && worldEras.some(n => n.startsWith('Third Intermediate')), `${eraNames.length} home eras, ${people.length} people, ${worldEras.length} world eras`);
     // T-MD-09: Hebrew detail at century zoom around the Exodus: eras, people bars and Bible events on the Hebrew row; people table
     await load(`../../timeline.html?band=hebrew&t=${Date.now()}#j=1263000&z=century`);
     await waitFor(() => d().querySelector('#rows .row-hebrew .person') && d().querySelector('#bandPanel table.eras'));
@@ -90,6 +93,19 @@
     const peopleRows = d().querySelectorAll('#bandPanel tbody tr').length;
     record('T-MD-09', 'Hebrew row shows Moses and the Exodus (Seder Olam); detail panel lists people and eras',
       rowPeople.some(l => l.startsWith('Moses, AM 2368–2488')) && rowEvents.some(l => l.startsWith('The Exodus: AM 2448')) && peopleRows >= 29 + 10, `${rowPeople.length} people, ${rowEvents.length} events, ${peopleRows} table rows`);
+    // T-MD-10: the world page: nine bands, the world calendars' dates for 5 Dec 2026, and Find by Maya Long Count
+    await load(`../../world.html?t=${Date.now()}#j=2461380&z=week`);
+    await waitFor(() => $('plot') && $('plot').querySelectorAll('.track').length === 9);
+    const wl = [...d().querySelectorAll('#plot .track strong a')].map(a => a.getAttribute('href').replace(/#.*/, '').replace('timeline.html?band=', ''));
+    const wt = [...d().querySelectorAll('#plot .track')].map(t => t.querySelector('.tick.selected').textContent);
+    const m = $('mode'); m.value = 'maya'; m.dispatchEvent(new Event('change'));
+    await waitFor(() => $('fields').querySelector('[name=lc]'));
+    $('fields').querySelector('[name=lc]').value = '13.0.0.0.0';
+    $('search').requestSubmit();
+    await waitFor(() => w().location.hash.includes('j=2456283'));
+    record('T-MD-10', 'world page: 9 bands; 24 Jumada II 1448 AH, 26 Hator 1743 AM, 14 Agrahayana 1948 Saka; Long Count 13.0.0.0.0 → 21 Dec 2012',
+      wl.join() === 'sabbath,julian,chinese,civil,islamic,egyptian,coptic,indian,maya' && wt[4] === '24 Jumada II 1448 AH' && wt[6] === '26 Hator 1743 AM' && wt[7] === '14 Agrahayana 1948 Saka' && w().location.hash.includes('j=2456283') && $('list').textContent.includes('4 Ajaw'),
+      `${wl.join()} | ${wt.join(' / ')} | ${w().location.hash}`);
   } catch (e) { record('harness', 'unexpected error', false, String(e && e.stack || e)); }
   const failed = results.filter(r => !r.ok).length;
   const st = document.getElementById('status');

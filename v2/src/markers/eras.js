@@ -2,7 +2,8 @@
    Sabbath Calendar v2 — markers/eras.js
    Nations, empires and eras of world history drawn as coloured
    spans on each band (doc 21). Years as the English Wikipedia
-   article's infobox or lead gives them (retrieved 2026-12-05);
+   article's infobox or lead gives them (retrieved 2026-12-05; the
+   Islamic, Egyptian, Indian and Mesoamerican sets 2026-12-09);
    "c." marks an approximate year. Spans run from 1 January of the
    first year to 31 December of the last (Julian before 1582).
    Display only: nothing here touches the Sabbath count.
@@ -13,7 +14,8 @@ import { yearBand } from './systems.js';
 const yearCE = (y) => (y <= 0 ? `${1 - y} BCE` : `${y} CE`);
 
 const bc = (n) => 1 - n;          // 457 BC → astronomical −456
-const W = (title) => `Wikipedia, "${title}" (retrieved 2026-12-05)`;
+const W = (title, date = '2026-12-05') => `Wikipedia, "${title}" (retrieved ${date})`;
+const W9 = (title, note = '') => W(title, '2026-12-09') + note;   // world-calendar bands (doc 22)
 
 /** Vivid, distinct colours for era bars (white text passes 4.5:1 on each). */
 export const ERA_COLORS = Object.freeze(['#8E2B3A', '#1F5A86', '#6B4B9A', '#2F6B3A', '#A0461E', '#1C6E6E', '#7A3E7A', '#5B5F14', '#B03060', '#3B4FA8', '#8A5A00', '#2E6E8E']);
@@ -102,10 +104,54 @@ export const ERA_SETS = Object.freeze({
     { id: 'roc', zh: '中華民國', name: 'Republic of China', from: 1912, to: 1949, source: W('Dynasties of China') + ' — on the mainland' },
     { id: 'prc', zh: '中華人民共和國', name: 'People\'s Republic of China', from: 1949, to: null, source: W('Dynasties of China') },
   ] },
+  islamic: { name: 'Islamic caliphates and empires', eras: [
+    { id: 'rashidun', name: 'Rashidun Caliphate', from: 632, to: 661, source: W9('Rashidun Caliphate') },
+    { id: 'umayyad', name: 'Umayyad Caliphate', from: 661, to: 750, source: W9('Umayyad Caliphate') },
+    { id: 'abbasid', name: 'Abbasid Caliphate', from: 750, to: 1258, source: W9('Abbasid Caliphate') },
+    { id: 'fatimid', name: 'Fatimid Caliphate', from: 909, to: 1171, source: W9('Fatimid Caliphate') },
+    { id: 'mamluk', name: 'Mamluk Sultanate', from: 1250, to: 1517, source: W9('Mamluk Sultanate') },
+    { id: 'ottoman', name: 'Ottoman Empire', from: 1299, to: 1922, approxFrom: true, source: W9('Ottoman Empire') },
+    { id: 'safavid', name: 'Safavid Iran', from: 1501, to: 1736, source: W9('Safavid Iran') },
+    { id: 'mughal', name: 'Mughal Empire', from: 1526, to: 1857, source: W9('Mughal Empire') },
+  ] },
+  egypt: { name: 'Egypt', eras: [
+    { id: 'early-dynastic', name: 'Early Dynastic Egypt', from: bc(3150), to: bc(2686), approxFrom: true, approxTo: true, source: W9('Early Dynastic Period of Egypt') },
+    { id: 'old-kingdom', name: 'Old Kingdom', from: bc(2686), to: bc(2181), approxFrom: true, approxTo: true, source: W9('Old Kingdom of Egypt') },
+    { id: 'first-intermediate', name: 'First Intermediate Period', from: bc(2181), to: bc(2055), approxFrom: true, approxTo: true, source: W9('First Intermediate Period of Egypt') },
+    { id: 'middle-kingdom', name: 'Middle Kingdom', from: bc(2055), to: bc(1650), approxFrom: true, approxTo: true, source: W9('Middle Kingdom of Egypt') },
+    { id: 'second-intermediate', name: 'Second Intermediate Period', from: bc(1700), to: bc(1550), approxFrom: true, source: W9('Second Intermediate Period', ' — infobox; the lead gives 1782') },
+    { id: 'new-kingdom', name: 'New Kingdom', from: bc(1570), to: bc(1069), approxFrom: true, approxTo: true, source: W9('New Kingdom of Egypt') },
+    { id: 'third-intermediate', name: 'Third Intermediate Period', from: bc(1077), to: bc(664), approxFrom: true, approxTo: true, source: W9('Third Intermediate Period') },
+    { id: 'late-period', name: 'Late Period', from: bc(664), to: bc(332), source: W9('Late Period of Egypt') },
+    { id: 'ptolemaic', name: 'Ptolemaic Kingdom', from: bc(305), to: bc(30), source: W9('Ptolemaic Kingdom') },
+    { id: 'roman-egypt', name: 'Roman Egypt', from: bc(30), to: 646, source: W9('Roman Egypt', ' — infobox; the lead ends it in 642') },
+    { id: 'fatimid', name: 'Fatimid Caliphate', from: 909, to: 1171, source: W9('Fatimid Caliphate') },
+    { id: 'mamluk', name: 'Mamluk Sultanate', from: 1250, to: 1517, source: W9('Mamluk Sultanate') },
+  ] },
+  india: { name: 'India', eras: [
+    { id: 'indus', name: 'Indus Valley Civilisation', from: bc(3300), to: bc(1300), approxFrom: true, approxTo: true, source: W9('Indus Valley Civilisation', ' — mature phase 2600–1900 BCE') },
+    { id: 'vedic', name: 'Vedic period', from: bc(1500), to: bc(500), approxFrom: true, approxTo: true, source: W9('Vedic period') },
+    { id: 'maurya', name: 'Maurya Empire', from: bc(321), to: bc(185), approxFrom: true, source: W9('Maurya Empire') },
+    { id: 'kushan', name: 'Kushan Empire', from: 30, to: 375, source: W9('Kushan Empire') },
+    { id: 'gupta', name: 'Gupta Empire', from: 240, to: 579, approxFrom: true, approxTo: true, source: W9('Gupta Empire') },
+    { id: 'delhi-sultanate', name: 'Delhi Sultanate', from: 1206, to: 1526, source: W9('Delhi Sultanate') },
+    { id: 'mughal', name: 'Mughal Empire', from: 1526, to: 1857, source: W9('Mughal Empire') },
+    { id: 'company-rule', name: 'Company rule in India', from: 1757, to: 1858, source: W9('Company rule in India') },
+    { id: 'british-raj', name: 'British Raj', from: 1858, to: 1947, source: W9('British Raj') },
+    { id: 'india-republic', name: 'Republic of India', from: 1947, to: null, source: W9('British Raj', ' — independence in 1947 ends the Raj; republic from 1950') },
+  ] },
+  mesoamerica: { name: 'Mesoamerica', eras: [
+    { id: 'maya-preclassic', name: 'Maya Preclassic', from: bc(2000), to: 250, approxFrom: true, source: W9('Maya civilization') },
+    { id: 'olmec', name: 'Olmecs', from: bc(1200), to: bc(400), approxFrom: true, approxTo: true, source: W9('Olmecs') },
+    { id: 'teotihuacan', name: 'Teotihuacan', from: bc(100), to: 750, approxFrom: true, approxTo: true, source: W9('Teotihuacan', ' — built from c. 100 BCE, abandoned c. 750 CE') },
+    { id: 'maya-classic', name: 'Maya Classic', from: 250, to: 900, approxFrom: true, approxTo: true, source: W9('Maya civilization') },
+    { id: 'maya-postclassic', name: 'Maya Postclassic', from: 950, to: 1539, approxFrom: true, approxTo: true, source: W9('Maya civilization') },
+    { id: 'aztec', name: 'Aztec Empire', from: 1428, to: 1521, source: W9('Aztec Empire') },
+  ] },
 });
 
 /** Which era sets each band shows. */
-export const BAND_ERAS = Object.freeze({ sabbath: ['world'], p1844: ['world'], hebrew: ['israel'], julian: ['rome'], gregorian: ['modern'], civil: ['rome', 'modern'], chinese: ['china'] });
+export const BAND_ERAS = Object.freeze({ sabbath: ['world'], p1844: ['world'], hebrew: ['israel'], julian: ['rome'], gregorian: ['modern'], civil: ['rome', 'modern'], chinese: ['china'], islamic: ['islamic'], egyptian: ['egypt'], coptic: ['egypt'], indian: ['india'], maya: ['mesoamerica'] });
 
 const FAR_FUTURE = 10n ** 15n;   // "to the present": open-ended, clipped by the viewport
 const resolved = new Map();

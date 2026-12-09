@@ -78,6 +78,7 @@ export function sabbathTicks(vp, opts = {}) {
 
 /** Year label for an adapter's date. */
 export function yearLabelFor(adapter, date, era) {
+  if (adapter.yearShort) return adapter.yearShort(date);   // world calendars (doc 22)
   if (adapter.id === 'hebrew') return `AM ${date.year}`;
   if (adapter.id === 'chinese') return `${date.year} ${date.extras.stemBranch}`;
   return yearLabel(date.year, era);
@@ -93,6 +94,7 @@ function yearStartJdn(adapter, year) {
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function monthLabelFor(adapter, date) {
+  if (adapter.monthShort) return adapter.monthShort(date);
   if (adapter.id === 'hebrew') return date.extras.monthName;
   if (adapter.id === 'chinese') return `${date.leapMonth ? '閏' : ''}${date.month}月`;
   return MONTH_SHORT[date.month - 1];
@@ -120,7 +122,7 @@ export function calendarTicks(adapter, vp, opts = {}) {
     for (let j = vp.start; j <= vp.end; j++) {
       const d = adapter.fromJdn(j);
       if (isUnsupported(d)) continue;
-      push(j, d.day === 1 ? `${d.day} ${monthLabelFor(adapter, d)}` : String(d.day), d.day === 1 ? 'major' : 'minor', d.day === 1 ? 'month' : 'day', adapter.format(d, { era }));
+      push(j, adapter.dayShort ? (d.day === 1 ? monthLabelFor(adapter, d) : adapter.dayShort(d)) : d.day === 1 ? `${d.day} ${monthLabelFor(adapter, d)}` : String(d.day), d.day === 1 ? 'major' : 'minor', d.day === 1 ? 'month' : 'day', adapter.format(d, { era }));
     }
     return { ticks, collapsed: null };
   }
@@ -131,7 +133,7 @@ export function calendarTicks(adapter, vp, opts = {}) {
     while (!isUnsupported(j) && j <= vp.end && guard++ < 400) {
       const d = adapter.fromJdn(j);
       if (isUnsupported(d)) break;
-      const label = (d.month === 1 || (adapter.id === 'hebrew' && d.month === 7)) ? `${monthLabelFor(adapter, d)} ${yearLabelFor(adapter, d, era)}` : monthLabelFor(adapter, d);
+      const label = (d.month === 1 || (adapter.id === 'hebrew' && d.month === 7)) ? [...new Set([monthLabelFor(adapter, d), yearLabelFor(adapter, d, era)])].join(' ') : monthLabelFor(adapter, d);
       push(j, label, 'major', 'month', adapter.format(d, { era }));
       j = adapter.nextBoundary(j, 'month');
     }

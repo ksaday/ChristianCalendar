@@ -93,7 +93,7 @@ else {
   console.log(`master-smoke: ${master.length - bad}/${master.length} passed`);
   if (bad) failed = true;
 }
-for (const target of ['', 'timeline.html', 'hebrew', 'guide.html']) {
+for (const target of ['', 'world.html', 'timeline.html', 'hebrew', 'guide.html']) {
   const axe = await run(`/v2/test/browser/a11y.html${target ? '?target=' + target : ''}`, `(() => { const m = /axe-core [\\d.]+: (\\d+) violation/.exec(document.body.innerText); return m ? { violations: Number(m[1]), text: document.body.innerText.slice(0, 1500) } : null; })()`);
   const name = target || 'index.html (overview)';
   if (!axe) { console.log(`a11y ${name}: TIMEOUT`); failed = true; continue; }

@@ -6,6 +6,10 @@
    by region, the 1844 reckoning and the Leviticus 23 holy days.
    Each band name opens that band's detail page
    (timeline.html?band=<id>), sharing the #j=…&z=… address.
+   Two pages share this script (doc 22): the home page (index.html)
+   shows Sabbath, Hebrew, Gregorian and 1844; the world page
+   (world.html, <body data-page="world">) shows the Sabbath band
+   for reference and every other calendar.
    ============================================================ */
 
 import { ANCHOR_JDN, cycleOf, isSabbath, sabbathIndexOf, positionInCycle, dayOfWeek, DAY_NAMES, previousSabbath, nextSabbath, sabbathJdn } from '../core/chronology.js';
@@ -23,6 +27,10 @@ import { erasBetween, layoutLanes, BAND_ERAS } from '../markers/eras.js';
 import { charactersBetween } from '../markers/characters.js';
 import { eventsBetween } from '../markers/events.js';
 import { fmtInt } from './format.js';
+import { worldAdapters } from '../calendars/world.js';
+
+const PAGE = document.body.dataset.page === 'world' ? 'world' : 'home';
+const WORLD = Object.fromEntries(worldAdapters.map(a => [a.id, a]));
 
 const $ = (id) => document.getElementById(id);
 const node = (tag, text = '', cls = '') => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; return n; };
@@ -54,11 +62,14 @@ const label = {
   gregorian: (j) => { const d = gregorian.fromJdn(j); return isUnsupported(d) ? '—' : civilText(d); },
   chinese: (j) => { const d = chinese.fromJdn(j); return isUnsupported(d) ? 'Outside 1645–2200' : `${d.leapMonth ? 'Leap month ' : 'Month '}${d.month} · Day ${d.day} · ${d.year}`; },
   civil: (j) => { const d = civil.fromJdn(j); return isUnsupported(d) ? 'No civil date' : civil.format(d).replace(/ \((Julian|Gregorian)(, Old Style)?\)$/, ''); },
+  ...Object.fromEntries(worldAdapters.map(a => [a.id, (j) => { const d = a.fromJdn(j); return isUnsupported(d) ? `Before ${a.yearShort(a.fromJdn(a.mathRange.minJdn))}` : a.id === 'maya' ? `${d.extras.longCount} · ${d.extras.tzolkin}` : a.format(d); }])),
   p1844: (j) => { const s = since1844(j); return s.days === 0n ? '22 October 1844' : s.days > 0n ? `Day ${fmtInt(s.days)}` : `${fmtInt(-s.days)} days before`; },
 };
 const isRest = (j) => appointedOn(j).some(t => t.kind === 'rest');
-const OVERVIEW_BANDS = ['sabbath', 'hebrew', 'julian', 'gregorian', 'chinese', 'civil', 'p1844'];
-const subName = { civil: () => civil.region.short, p1844: () => 'Dan 8:14' };
+const OVERVIEW_BANDS = PAGE === 'world'
+  ? ['sabbath', 'julian', 'chinese', 'civil', 'islamic', 'egyptian', 'coptic', 'indian', 'maya']
+  : ['sabbath', 'hebrew', 'gregorian', 'p1844'];
+const subName = { civil: () => civil.region.short, p1844: () => 'Dan 8:14', islamic: () => 'tabular', egyptian: () => 'Nabonassar era', coptic: () => 'Era of Martyrs', indian: () => 'Saka', maya: () => 'GMT 584,283' };
 
 function notes(j) {
   const day = { pos: positionInCycle(j), dow: DAY_NAMES[dayOfWeek(j)] };
@@ -73,6 +84,7 @@ function notes(j) {
     chinese: isUnsupported(chinese.fromJdn(j)) ? 'Modern rules cover 1645–2200' : cert(chinese),
     civil: `${civil.region.short} · ${cert(civil)}`,
     p1844: s.days >= 0n ? `${fmtInt(s.days)} days since 22 October 1844` : 'before 22 October 1844',
+    ...Object.fromEntries(worldAdapters.map(a => [a.id, a.id === 'maya' && !isUnsupported(a.fromJdn(j)) ? `${a.fromJdn(j).extras.haab} · ${cert(a)}` : cert(a)])),
   };
 }
 
@@ -152,12 +164,16 @@ function render(announce = true) {
     $('list').append(entry);
   }
   $('basis').textContent = (/month|year|century/.test(scale()) ? 'Gregorian steps' : 'Step by ' + scale()) + (j === ANCHOR_JDN ? ' · ✝ Sabbath #1' : '');
-  $('moreList').innerHTML = BANDS.filter(b => !OVERVIEW_BANDS.includes(b.id) || b.id === 'p1844' || b.id === 'hebrew').map(b => `<li><a href="timeline.html?band=${b.id}${hash}"><b>${b.name}</b><span>${b.blurb}</span></a></li>`).join('')
+  const other = PAGE === 'world'
+    ? `<li><a href="index.html${hash}"><b>Home</b><span>The Sabbath, Hebrew, Gregorian and 1844 bands.</span></a></li>`
+    : `<li><a href="world.html${hash}"><b>World calendars</b><span>Julian, Chinese, civil date, Islamic, Egyptian, Coptic, Indian and Maya bands on one page.</span></a></li>`;
+  $('moreList').innerHTML = other + BANDS.filter(b => PAGE === 'world' ? OVERVIEW_BANDS.includes(b.id) && b.id !== 'sabbath' : ['hebrew', 'p1844', 'events', 'eclipses'].includes(b.id)).map(b => `<li><a href="timeline.html?band=${b.id}${hash}"><b>${b.name}</b><span>${b.blurb}</span></a></li>`).join('')
     + `<li><a href="timeline.html${hash}"><b>Full timeline</b><span>Every row together, zoomable from one day to 10^40 years.</span></a></li>`;
   $('fullLink').href = `timeline.html${hash}`;
+  const pageLink = $('pageLink'); if (pageLink) pageLink.href = (PAGE === 'world' ? 'index.html' : 'world.html') + hash;
   if (location.hash !== hash && (lastHash === null || location.hash === lastHash || location.hash === '')) { history.replaceState(null, '', hash); }
   lastHash = hash;
-  document.title = `${heading} — Sabbath Calendar`;
+  document.title = `${heading} — ${PAGE === 'world' ? 'World calendars · ' : ''}Sabbath Calendar`;
   if (announce) $('announcement').textContent = `${heading}. ${sub}`;
 }
 
@@ -230,9 +246,22 @@ function field(name, title, options, value) {
   if (value !== undefined) c.value = String(value);
   l.append(c); $('fields').append(l);
 }
+const MODES = PAGE === 'world'
+  ? [['sabbath', 'Sabbath number'], ['julian', 'Julian date'], ['chinese', 'Chinese date'], ['islamic', 'Islamic date (AH)'], ['egyptian', 'Egyptian date (NE)'], ['coptic', 'Coptic date (AM)'], ['indian', 'Indian date (Saka)'], ['maya', 'Maya Long Count'], ['jdn', 'Julian Day Number']]
+  : [['sabbath', 'Sabbath number'], ['gregorian', 'Gregorian date'], ['julian', 'Julian date'], ['hebrew', 'Hebrew date'], ['jdn', 'Julian Day Number']];
+$('mode').replaceChildren(...MODES.map(([v, t]) => new Option(t, v)));
+
 function setupFields() {
   $('fields').replaceChildren(); $('error').textContent = '';
   const mode = $('mode').value;
+  if (mode === 'maya') { const d = WORLD.maya.fromJdn(selected); return field('lc', 'Long Count', null, isUnsupported(d) ? '13.0.0.0.0' : d.extras.longCount); }
+  if (WORLD[mode]) {
+    const a = WORLD[mode];
+    const d0 = a.fromJdn(selected), d = isUnsupported(d0) ? a.fromJdn(a.mathRange.minJdn) : d0;
+    field('year', 'Year', null, String(d.year));
+    field('month', 'Month', Array.from({ length: a.monthsInYear(d.year) }, (_, i) => [String(i + 1), a.monthShort({ ...d, month: i + 1, day: 1 })]), d.month);
+    return field('day', 'Day', null, d.day);
+  }
   if (mode === 'sabbath') return field('index', 'Number', null, String(cycleOf(selected)));
   if (mode === 'jdn') return field('jdn', 'JDN', null, String(selected));
   if (mode === 'hebrew') {
@@ -260,6 +289,18 @@ function search(fd) {
   const mode = $('mode').value;
   if (mode === 'sabbath') return sabbathJdn(toBigInt(fd.get('index') || '', 'Sabbath number'));
   if (mode === 'jdn') return toBigInt(fd.get('jdn') || '', 'JDN');
+  if (mode === 'maya') {
+    const m = /^\s*(\d+)\.(\d+)\.(\d+)\.(\d+)\.(\d+)\s*$/.exec(String(fd.get('lc') || ''));
+    if (!m) throw new Error('Enter a Long Count such as 9.12.11.5.18.');
+    const [b, k, t, w, d] = m.slice(1).map(BigInt);
+    if (k > 19n || t > 19n || w > 17n || d > 19n) throw new Error('Katun and tun run 0–19, winal 0–17, kʼin 0–19.');
+    return WORLD.maya.mathRange.minJdn + b * 144000n + k * 7200n + t * 360n + w * 20n + d;   // 13.0.0.0.0 = 21 Dec 2012; the era base day is 0.0.0.0.0 here
+  }
+  if (WORLD[mode]) {
+    const r = WORLD[mode].toJdn({ year: toBigInt(fd.get('year') || '', 'year'), month: Number(fd.get('month')), day: Number(fd.get('day')) });
+    if (isUnsupported(r)) throw new Error(r.reason);
+    return r;
+  }
   const day = Number(fd.get('day')), month = Number(fd.get('month'));
   if (!/^\d{1,2}$/.test(String(fd.get('day') || ''))) throw new Error('Enter a whole day from 1 to 31.');
   let r;
@@ -305,7 +346,7 @@ plot.onclick = (e) => {
 $('details').onclick = () => {
   const meta = $('metadata');
   meta.replaceChildren(node('p', 'Julian Day Number ' + fmtInt(selected)));
-  const rows = [['Sabbath', 'EXACT', 'Anchor JDN 1,733,205; SabbathJDN(n) = 1,733,205 + 7(n − 1)'], ['Hebrew', ...sup(hebrew)], ['Julian', ...sup(julian)], ['Gregorian', ...sup(gregorian)], ['Chinese', ...sup(chinese)], [civil.name, ...sup(civil)]];
+  const rows = [['Sabbath', 'EXACT', 'Anchor JDN 1,733,205; SabbathJDN(n) = 1,733,205 + 7(n − 1)'], ['Hebrew', ...sup(hebrew)], ['Julian', ...sup(julian)], ['Gregorian', ...sup(gregorian)], ['Chinese', ...sup(chinese)], [civil.name, ...sup(civil)], ...(PAGE === 'world' ? worldAdapters.map(a => [a.name, ...sup(a)]) : [])];
   for (const [n, c, r] of rows) { const p = node('p'); p.append(node('strong', n), node('span', c.toLowerCase(), 'cert'), document.createTextNode(' ' + r)); meta.append(p); }
   $('copied').textContent = '';
   $('dialog').showModal();

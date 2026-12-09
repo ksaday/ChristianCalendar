@@ -8,6 +8,7 @@
 
 import { ANCHOR_JDN, cycleOf, describeDay } from '../core/chronology.js';
 import { adapters } from '../calendars/registry.js';
+import { worldAdapters } from '../calendars/world.js';
 import { sabbathTicks, calendarTicks, markerTicks } from '../timeline/ticks.js';
 import { ritualSabbathsBetween } from '../markers/hebrew-feasts.js';
 import { erasBetween, layoutLanes, BAND_ERAS } from '../markers/eras.js';
@@ -138,6 +139,8 @@ export function renderRows(svg, state, vp) {
     if (state.rows[a.id]) rowSpecs.push({ id: a.id, name: a.name, sub: a.variant.split(',')[0], adapter: a });
     if (a.id === 'gregorian' && state.rows.civil && state.civil) rowSpecs.push({ id: 'civil', name: 'Civil date', sub: state.civil.region.short, adapter: state.civil });
   }
+  // world calendars (doc 22): drawn on their own detail pages
+  for (const a of worldAdapters) if (state.rows[a.id]) rowSpecs.push({ id: a.id, name: a.name, sub: a.variant.split(',')[0], adapter: a });
   const system = getSystem(state.eventSystem);
   if (state.rows.events) rowSpecs.push({ id: 'events', name: 'Bible events', sub: `${system.short} (tradition)` });
   if (state.rows.eclipses) rowSpecs.push({ id: 'eclipses', name: 'Eclipses', sub: 'calculated (NASA canon)' });
