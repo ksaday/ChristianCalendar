@@ -114,6 +114,34 @@ export const ERA_SETS = Object.freeze({
     { id: 'safavid', name: 'Safavid Iran', from: 1501, to: 1736, source: W9('Safavid Iran') },
     { id: 'mughal', name: 'Mughal Empire', from: 1526, to: 1857, source: W9('Mughal Empire') },
   ] },
+  persia: { name: 'Persia and Iran', eras: [
+    { id: 'median', name: 'Median kingdom', from: bc(678), to: bc(550), approxFrom: true, approxTo: true, source: W9('Median kingdom') },
+    { id: 'achaemenid', name: 'Achaemenid Empire', from: bc(550), to: bc(330), source: W9('Achaemenid Empire') },
+    { id: 'seleucid', name: 'Seleucid Empire', from: bc(312), to: bc(63), source: W9('Seleucid Empire') },
+    { id: 'parthian', name: 'Parthian Empire', from: bc(247), to: 224, source: W9('Parthian Empire') },
+    { id: 'sasanian', name: 'Sasanian Empire', from: 224, to: 651, source: W9('Sasanian Empire') },
+    { id: 'rashidun', name: 'Rashidun Caliphate', from: 632, to: 661, source: W9('Rashidun Caliphate') },
+    { id: 'umayyad', name: 'Umayyad Caliphate', from: 661, to: 750, source: W9('Umayyad Caliphate') },
+    { id: 'abbasid', name: 'Abbasid Caliphate', from: 750, to: 1258, source: W9('Abbasid Caliphate') },
+    { id: 'safavid', name: 'Safavid Iran', from: 1501, to: 1736, source: W9('Safavid Iran') },
+    { id: 'afsharid', name: 'Afsharid Iran', from: 1736, to: 1796, source: W9('Afsharid Iran') },
+    { id: 'zand', name: 'Zand dynasty', from: 1751, to: 1794, source: W9('Zand dynasty', ' — founded 1751, deposed 1794') },
+    { id: 'qajar', name: 'Qajar Iran', from: 1789, to: 1925, source: W9('Qajar Iran') },
+    { id: 'pahlavi', name: 'Pahlavi Iran', from: 1925, to: 1979, source: W9('Pahlavi Iran') },
+    { id: 'islamic-republic', name: 'Islamic Republic of Iran', from: 1979, to: null, source: W9('Pahlavi Iran', ' — the Pahlavi state ends in 1979') },
+  ] },
+  mesopotamia: { name: 'Mesopotamia', eras: [
+    { id: 'sumer', name: 'Sumer', from: bc(3300), to: bc(1900), approxFrom: true, approxTo: true, source: W9('Sumer') },
+    { id: 'akkad', name: 'Akkadian Empire', from: bc(2330), to: bc(2150), approxFrom: true, approxTo: true, source: W9('Akkadian Empire') },
+    { id: 'ur-iii', name: 'Third Dynasty of Ur', from: bc(2112), to: bc(2004), approxFrom: true, approxTo: true, source: W9('Third Dynasty of Ur') },
+    { id: 'old-babylon', name: 'Old Babylonian Empire', from: bc(1894), to: bc(1595), approxFrom: true, approxTo: true, source: W9('Old Babylonian Empire') },
+    { id: 'kassite', name: 'Kassite Babylonia', from: bc(1531), to: bc(1155), approxFrom: true, approxTo: true, source: W9('Kassites', ' — the lead; the infobox gives no span') },
+    { id: 'neo-assyria', name: 'Neo-Assyrian Empire', from: bc(911), to: bc(609), source: W9('Neo-Assyrian Empire') },
+    { id: 'neo-babylon', name: 'Neo-Babylonian Empire', from: bc(626), to: bc(539), source: W9('Neo-Babylonian Empire') },
+    { id: 'achaemenid', name: 'Achaemenid Empire', from: bc(550), to: bc(330), source: W9('Achaemenid Empire') },
+    { id: 'seleucid', name: 'Seleucid Empire', from: bc(312), to: bc(63), source: W9('Seleucid Empire') },
+    { id: 'parthian', name: 'Parthian Empire', from: bc(247), to: 224, source: W9('Parthian Empire') },
+  ] },
   egypt: { name: 'Egypt', eras: [
     { id: 'early-dynastic', name: 'Early Dynastic Egypt', from: bc(3150), to: bc(2686), approxFrom: true, approxTo: true, source: W9('Early Dynastic Period of Egypt') },
     { id: 'old-kingdom', name: 'Old Kingdom', from: bc(2686), to: bc(2181), approxFrom: true, approxTo: true, source: W9('Old Kingdom of Egypt') },
@@ -151,7 +179,7 @@ export const ERA_SETS = Object.freeze({
 });
 
 /** Which era sets each band shows. */
-export const BAND_ERAS = Object.freeze({ sabbath: ['world'], p1844: ['world'], hebrew: ['israel'], julian: ['rome'], gregorian: ['modern'], civil: ['rome', 'modern'], chinese: ['china'], islamic: ['islamic'], egyptian: ['egypt'], coptic: ['egypt'], indian: ['india'], maya: ['mesoamerica'] });
+export const BAND_ERAS = Object.freeze({ sabbath: ['world'], p1844: ['world'], hebrew: ['israel'], julian: ['rome'], gregorian: ['modern'], civil: ['rome', 'modern'], chinese: ['china'], islamic: ['islamic'], persian: ['persia'], babylonian: ['mesopotamia'], egyptian: ['egypt'], coptic: ['egypt'], indian: ['india'], maya: ['mesoamerica'] });
 
 const FAR_FUTURE = 10n ** 15n;   // "to the present": open-ended, clipped by the viewport
 const resolved = new Map();

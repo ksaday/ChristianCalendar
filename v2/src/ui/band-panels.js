@@ -35,6 +35,8 @@ export const BANDS = Object.freeze([
   { id: 'p1844', name: '1844', blurb: 'The 2300 days of Daniel 8:14 from 457 BC to 22 October 1844, and the days since.' },
   { id: 'events', name: 'Bible events', blurb: '52 events from Adam to AD 70 under four chronologies, each dating with its source.' },
   { id: 'islamic', name: 'Islamic', world: true, blurb: 'The Hijri calendar of twelve lunar months from 16 July 622, in its tabular (arithmetic) form, with the caliphates and empires of the Islamic world.' },
+  { id: 'persian', name: 'Persian', world: true, blurb: 'The Solar Hijri calendar of Iran: the year begins at the March equinox (Nowruz), counted from the Hijra of 622; law since 1925. With the empires of Persia and Iran.' },
+  { id: 'babylonian', name: 'Babylonian', world: true, blurb: 'The Babylonian lunisolar calendar in the Seleucid Era, 311 BC – AD 75: months from the first crescent seen at Babylon, reconstructed by computation and checked against Parker & Dubberstein. With the empires of Mesopotamia.' },
   { id: 'egyptian', name: 'Egyptian', world: true, blurb: 'The ancient Egyptian civil year of 365 days, counted in the Era of Nabonassar (747 BC) as Ptolemy\'s astronomy did, with the kingdoms of Egypt.' },
   { id: 'coptic', name: 'Coptic', world: true, blurb: 'The Coptic (Alexandrian) calendar: Egyptian months with a leap day every fourth year, years of the Martyrs from AD 284.' },
   { id: 'indian', name: 'Indian', world: true, blurb: 'India\'s national calendar in the Saka era, official since 22 March 1957, with the empires of India.' },

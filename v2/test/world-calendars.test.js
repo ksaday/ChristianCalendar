@@ -86,7 +86,7 @@ test('T-WC-06 every world adapter round-trips and its boundaries move forward', 
     const { minJdn, maxJdn } = a.mathRange;
     assert.ok(isUnsupported(a.fromJdn(minJdn - 1n)) && isUnsupported(a.fromJdn(maxJdn + 1n)), a.id);
     assert.equal(a.support(minJdn - 1n).certainty, 'UNSUPPORTED');
-    for (const j of [minJdn, minJdn + 1000n, 2_461_384n, 2_461_384n + 77_777n, maxJdn]) {
+    for (const j of [minJdn, minJdn + 1000n, 2_461_384n, 2_461_384n + 77_777n, (minJdn + maxJdn) / 2n, maxJdn].filter(x => x >= minJdn && x <= maxJdn)) {
       const d = a.fromJdn(j);
       assert.equal(a.toJdn(d), j, `${a.id} @ ${j}`);
       assert.ok(typeof a.format(d) === 'string' && a.format(d).length > 0);
